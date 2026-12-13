@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>PNB PLUS 약전 시험법 · 시연판</title>
+<meta name="claude:search" content="대한민국약전 시험법을 성분명·화학명·분자식·CAS로 검색해 카드로 보여주는 웹 앱 시연판. 내 메소드 저장, 농도 계산기 5종, 교육 신청 접수와 접수 현황 화면, 개정 이력을 한 페이지에서 눌러볼 수 있다. 네이비 바탕에 코랄·옐로·틸 포인트의 모바일·PC 겸용 화면.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face{font-family:'S-Core Dream';font-weight:400;font-style:normal;font-display:swap;src:url('fonts/SCDreamRegular.woff2') format('woff2')}
+@font-face{font-family:'S-Core Dream';font-weight:500;font-style:normal;font-display:swap;src:url('fonts/SCDreamMedium.woff2') format('woff2')}
+@font-face{font-family:'S-Core Dream';font-weight:700;font-style:normal;font-display:swap;src:url('fonts/SCDreamBold.woff2') format('woff2')}
+:root{--navy:#1B2A6B;--coral:#C24A35;--gold:#E3BC4B;--teal:#2F7F70;--ink:#141A33;--mute:#5B6385;--line:#E3E6F0;--bg:#F5F6FA;--card:#fff;--navyT:#E8EBF5;--coralT:#FBE9E5;--tealT:#E1F1EC;--goldT:#FBF1D2}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:'S-Core Dream','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;font-size:15px}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{display:flex;min-height:100vh}
+.side{display:none}
+.main{flex:1;min-width:0;padding:0 0 84px}
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px 24px}
+.demo{background:var(--goldT);border-bottom:1px solid var(--gold);padding:8px 16px;font-size:12.5px;color:#5A4400;text-align:center}
+.brand{display:flex;align-items:center;gap:10px}
+.rib{display:flex;width:34px;height:34px;border-radius:9px;overflow:hidden;flex-direction:column}
+.rib i{flex:1}
+.brand b{font-size:18px;color:var(--navy);letter-spacing:.2px}
+.brand small{display:block;font-size:12px;color:var(--mute);font-weight:400;margin-top:-2px}
+h1{font-size:23px;margin:4px 0 2px;color:var(--navy)}
+h2{font-size:16px;margin:0 0 8px}
+.sub{color:var(--mute);font-size:13px;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.navy{background:var(--navy);color:#fff;border:0;position:relative;overflow:hidden}
+.navy .bar{position:absolute;left:0;right:0;top:0;height:4px;display:flex}
+.navy .bar i{flex:1}
+.navy .l{color:#C9D0EE;font-size:13px}
+.search{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--navy);border-radius:14px;padding:0 12px;height:50px}
+.search input{flex:1;border:0;outline:0;background:none;font-size:15px;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{border:1px solid #D5D9E8;background:#fff;border-radius:16px;padding:6px 12px;font-size:13px;cursor:pointer}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:700}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:10px;background:var(--tealT);color:#1F5F54;margin:2px 4px 2px 0}
+.tag.n{background:var(--navyT);color:var(--navy)}
+.tag.c{background:var(--coralT);color:#A53A28}
+.tag.g{background:var(--goldT);color:#5A4400}
+.res{display:block;cursor:pointer}
+.res:hover{border-color:var(--navy)}
+.res .nm{font-size:17px;font-weight:700;color:var(--navy)}
+.res .en{font-size:13px;color:var(--mute)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--navy);background:#fff;color:var(--navy);font-weight:700;cursor:pointer;font-size:14px}
+.btn.p{background:var(--navy);color:#fff}
+.btn.t{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.s{height:36px;font-size:13px;padding:0 12px;border-radius:10px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin:8px 0 12px}
+.tab{white-space:nowrap;border:1px solid #D5D9E8;background:#fff;border-radius:12px;padding:9px 14px;font-size:14px;cursor:pointer}
+.tab.on{background:var(--teal);color:#fff;border-color:var(--teal);font-weight:700}
+table.kv{width:100%;border-collapse:collapse;font-size:14px}
+table.kv td,table.kv th{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+table.kv th{width:112px;color:var(--mute);font-weight:500}
+.sheet{width:100%;border-collapse:collapse;font-size:13px;background:#fff}
+.sheet th,.sheet td{border:1px solid #CFE3D8;padding:6px 8px;text-align:left;white-space:nowrap}
+.sheet th{background:#E7F4EC;color:#1E6B45}
+.scroll{overflow-x:auto;border-radius:10px}
+.quote{background:var(--bg);border-left:4px solid var(--teal);padding:10px 12px;border-radius:8px;font-size:13.5px;margin:8px 0;white-space:pre-wrap}
+.src{font-size:12.5px;color:var(--navy);font-weight:500}
+.note{font-size:12px;color:var(--mute)}
+label{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 4px}
+input[type=text],input[type=tel],input[type=number],select,textarea{width:100%;height:44px;border:1px solid #D5D9E8;border-radius:12px;padding:0 12px;background:#fff;font-size:15px}
+textarea{height:auto;padding:10px 12px;line-height:1.5}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.out{background:var(--tealT);border:1px solid var(--teal);border-radius:14px;padding:14px;margin-top:12px}
+.out .big{font-size:26px;font-weight:700;color:#1F5F54}
+.sess{display:flex;align-items:center;gap:12px;border:1.5px solid #D5D9E8;border-radius:14px;padding:12px;margin-bottom:8px;cursor:pointer;background:#fff}
+.sess.on{border-color:var(--navy);background:var(--navyT)}
+.sess.off{opacity:.5;cursor:not-allowed}
+.consent{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12.5px;color:#3E4565}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:5}
+.nav a{flex:1;text-align:center;padding:9px 0 8px;font-size:11px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:3px}
+.nav a.on{color:var(--navy);font-weight:700}
+.nav svg,.side svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tl{border-left:2px solid #D5D9E8;margin-left:7px;padding-left:16px}
+.tl .it{position:relative;padding:0 0 14px}
+.tl .it:before{content:"";position:absolute;left:-23px;top:5px;width:12px;height:12px;border-radius:6px;background:#B8BED6}
+.tl .it.cur:before{background:var(--teal)}
+.ov{position:fixed;inset:0;background:rgba(20,26,51,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.md{background:#fff;border-radius:16px;padding:16px;max-width:520px;width:100%;max-height:90vh;overflow:auto}
+.ok{background:var(--tealT);border:1px solid var(--teal);border-radius:12px;padding:12px;color:#1F5F54;font-size:14px;margin-bottom:10px}
+.err{color:#A53A28;font-size:12.5px;margin-top:4px}
+.back{display:inline-flex;align-items:center;gap:4px;color:var(--navy);font-weight:500;font-size:14px;margin-bottom:6px}
+@media(min-width:900px){
+.nav{display:none}
+.side{display:flex;flex-direction:column;gap:4px;width:220px;background:#fff;border-right:1px solid var(--line);padding:20px 14px;position:sticky;top:0;height:100vh}
+.side a{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;color:var(--mute);font-size:14.5px}
+.side a.on{background:var(--navyT);color:var(--navy);font-weight:700}
+.main{padding-bottom:30px}
+.wrap{max-width:900px;padding:24px}
+}
+
+.splash{position:fixed;inset:0;z-index:100;background:radial-gradient(120% 90% at 50% 30%,#2A3C8F 0%,#1B2A6B 45%,#0E1740 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;transition:opacity .6s ease,visibility .6s;overflow:hidden}
+.splash.out{opacity:0;visibility:hidden}
+.splash .stripes{display:flex;gap:7px;height:92px;margin-bottom:26px}
+.splash .stripes i{width:15px;border-radius:8px;transform:scaleY(0);transform-origin:bottom;animation:grow .7s cubic-bezier(.2,.9,.2,1) forwards}
+.splash .stripes i:nth-child(1){background:#C24A35;animation-delay:.1s}
+.splash .stripes i:nth-child(2){background:#E3BC4B;animation-delay:.22s}
+.splash .stripes i:nth-child(3){background:#2F7F70;animation-delay:.34s}
+.splash .stripes i:nth-child(4){background:#fff;animation-delay:.46s}
+@keyframes grow{to{transform:scaleY(1)}}
+.splash .wm{font-size:40px;font-weight:700;letter-spacing:3px;opacity:0;transform:translateY(10px);animation:up .8s .7s ease forwards}
+.splash .wm span{color:#E3BC4B}
+.splash .tg{font-size:13.5px;letter-spacing:2px;color:#C9D0EE;margin-top:8px;opacity:0;animation:up .8s 1s ease forwards}
+.splash .ln{width:120px;height:2px;margin-top:26px;background:rgba(255,255,255,.18);border-radius:2px;overflow:hidden;opacity:0;animation:up .4s 1.1s forwards}
+.splash .ln b{display:block;height:100%;width:0;background:linear-gradient(90deg,#C24A35,#E3BC4B,#2F7F70);animation:ld 1.1s 1.2s ease forwards}
+@keyframes up{to{opacity:1;transform:none}}
+@keyframes ld{to{width:100%}}
+.hero{position:relative;overflow:hidden;border-radius:22px;padding:22px 20px 20px;margin-bottom:14px;color:#fff;background:radial-gradient(130% 120% at 85% -10%,#34489F 0%,#1B2A6B 55%,#111B4D 100%);box-shadow:0 10px 30px rgba(27,42,107,.28)}
+.hero .rb{position:absolute;right:18px;top:0;display:flex;gap:5px;height:44px}
+.hero .rb i{width:9px;border-radius:0 0 6px 6px}
+.hero h1{color:#fff;font-size:26px;margin:0}
+.hero .k{font-size:12.5px;letter-spacing:1.5px;color:#E3BC4B;font-weight:700}
+.hero p{margin:6px 0 16px;color:#C9D0EE;font-size:14px}
+.hero .search{border:0;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.card{box-shadow:0 1px 2px rgba(27,42,107,.05)}
+.res{transition:transform .15s,box-shadow .15s}
+.res:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(27,42,107,.12)}
+#view{animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.search input[type=text]{border:0;height:46px;padding:0;background:none;border-radius:0}
+.demo{display:none}.demo.show{display:block}
+
+.lg{display:block;width:100%;height:100%}
+.brand .mk{width:30px;height:36px}
+.slogo{width:128px;height:154px;margin-bottom:22px;opacity:0;transform:scale(.86);animation:pop .9s .1s cubic-bezier(.2,.9,.2,1) forwards;filter:drop-shadow(0 0 24px rgba(180,200,255,.35))}
+@keyframes pop{to{opacity:1;transform:none}}
+.hero .hl{position:absolute;right:14px;top:10px;width:92px;height:110px;opacity:.95;filter:drop-shadow(0 0 14px rgba(180,200,255,.3))}
+.hero h1,.hero .k,.hero p{position:relative}
+.hero p{max-width:70%}
+.hero .hl,.slogo{filter:brightness(1.2) drop-shadow(0 0 16px rgba(190,205,255,.45))}
+
+.top{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;height:54px;padding:0 16px;background:linear-gradient(180deg,#1B2A6B,#16225A);color:#fff;box-shadow:0 2px 12px rgba(14,23,64,.25)}
+.top:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,#C24A35 0 25%,#E3BC4B 25% 50%,#2F7F70 50% 75%,#fff 75%)}
+.tb{display:flex;align-items:center;gap:9px;font-size:17px;letter-spacing:1.5px}
+.tb .mk{width:24px;height:29px;filter:brightness(1.25)}
+.tb b span{color:#E3BC4B}
+.t13{font-size:12px;border:1px solid rgba(255,255,255,.35);border-radius:12px;padding:4px 10px;color:#DCE1F7}
+.seg{display:flex;background:#E8EBF5;border-radius:12px;padding:4px;margin-bottom:12px}
+.seg a{flex:1;text-align:center;padding:9px 0;border-radius:9px;font-size:14px;color:var(--mute)}
+.seg a.on{background:#fff;color:var(--navy);font-weight:700;box-shadow:0 1px 4px rgba(27,42,107,.15)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.tile{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:2px}
+.tile .ti{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;margin-bottom:8px}
+.tile .ti svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tile b{font-size:15.5px;color:var(--navy)}.tile small{color:var(--mute);font-size:12px}
+.next{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-left:5px solid var(--coral);border-radius:16px;padding:12px 14px}
+.next .nb{background:var(--coralT);color:#A53A28;border-radius:12px;text-align:center;padding:8px 10px;line-height:1.2}
+.next .nb span{display:block;font-size:11px}.next .nb b{font-size:20px}
+.hero h1{line-height:1.25}
+@media(min-width:900px){.top{display:none}}
+
+/* ===== v6 : 화이트 테마 ===== */
+.splash{background:#fff!important;color:var(--ink)}
+.splash .wm{color:#141A33;font-size:34px}.splash .wm span{color:#141A33}
+.splash .tg{color:#8A90AA}
+.splash .slogo{width:170px;height:204px;filter:drop-shadow(0 14px 22px rgba(27,42,107,.18))!important}
+.splash .ln{background:#ECEEF5}
+.top{background:#fff!important;color:#141A33;box-shadow:0 1px 0 #ECEEF5}
+.tb .mk{filter:none!important}
+.tb b span{color:#C24A35}
+.hero{background:linear-gradient(135deg,#fff 0%,#FFF8EC 100%)!important;color:#141A33;border:1px solid #F0E6D2;box-shadow:0 8px 28px rgba(27,42,107,.08)!important}
+.hero h1{color:#141A33}.hero .k{color:#C24A35}.hero p{color:#5B6385}
+.hero .hl{filter:drop-shadow(0 8px 14px rgba(27,42,107,.18))!important;width:112px;height:134px;top:6px}
+.hero .search{border:1.5px solid #E3E6F0;box-shadow:0 2px 8px rgba(27,42,107,.06)}
+.card.navy{background:#fff!important;color:var(--ink)!important;border:1px solid var(--line)!important}
+.card.navy .l{color:var(--mute)!important}
+.tile b,.res .nm{color:#141A33}
+.next .btn.p,.btn.p{background:#C24A35;border-color:#C24A35}
+.next div[style*="navy"]{color:#141A33!important}
+.nav a.on{color:#C24A35}.side a.on{background:#FBE9E5;color:#A53A28}
+.chip.on{background:#141A33;border-color:#141A33}
+.seg a{font-size:13px}
+.tsd{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:8px;padding:0 14px}
+.tsd summary{cursor:pointer;padding:13px 0;font-weight:700;font-size:15px;list-style:none;display:flex;justify-content:space-between;gap:8px}
+.tsd summary:after{content:"＋";color:var(--mute)}.tsd[open] summary:after{content:"－"}
+.tsd summary::-webkit-details-marker{display:none}
+.tsd .tip{background:var(--goldT);color:#5A4400;border-radius:10px;padding:8px 10px;font-size:13px;margin-bottom:10px}
+.cause{border-left:3px solid var(--teal);padding:2px 0 2px 10px;margin:0 0 10px}
+.cause .ca{font-weight:500;font-size:14px}.cause .cb{color:#1F5F54;font-size:13.5px}
+.tsd[open]{padding-bottom:4px}
+.card.navy button.btn{color:#141A33!important;border-color:#D5D9E8!important;background:#fff!important}
+
+.seg a{font-size:12.5px}
+.stp{display:flex;align-items:center;gap:5px;margin-bottom:8px;font-size:13.5px;flex-wrap:wrap}
+.stp input{width:60px;height:38px;padding:0 8px;border:1px solid #D5D9E8;border-radius:10px}
+.stp .sn{width:22px;height:22px;border-radius:11px;background:var(--navyT);color:var(--navy);font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.stp .x{margin-left:auto;border:0;background:var(--coralT);color:#A53A28;border-radius:10px;width:34px;height:34px;font-size:14px;cursor:pointer}
+
+.chob{display:flex;gap:6px;overflow-x:auto;padding:4px 0 6px;position:sticky;top:54px;background:var(--bg);z-index:3}
+.cho{flex:0 0 auto;min-width:34px;height:34px;padding:0 10px;border-radius:17px;border:1px solid #D5D9E8;background:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13.5px;cursor:pointer}
+.cho.on{background:#141A33;border-color:#141A33;color:#fff;font-weight:700}
+.cho.off{opacity:.35;cursor:default}
+.gh{display:flex;justify-content:space-between;font-weight:700;color:#C24A35;font-size:14px;margin:14px 4px 6px}
+.gh span{color:var(--mute);font-weight:400;font-size:12px}
+.gl{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.rw{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid var(--line)}
+.rw:last-child{border-bottom:0}.rw:hover{background:#FAFBFE}
+.rw .nm{font-size:15.5px;font-weight:700;color:#141A33}.rw .en{font-size:12.5px;color:var(--mute)}
+.rw .rt{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;flex:0 0 auto;max-width:44%}
+@media(min-width:900px){.chob{top:0}}
+
+.st{border:0;background:none;font-size:24px;line-height:1;color:#C9CDE0;cursor:pointer;padding:4px 6px}
+.st.on{color:#E3A92B}
+.rw .rt{align-items:center}
+.srow{display:flex;gap:8px}.srow .search{flex:1;min-width:0}.srow .btn{height:50px}
+.card.ver{display:flex;align-items:center;gap:14px;padding:14px 16px;margin-bottom:12px}
+.ver .vb{display:flex;flex-direction:column;gap:3px;height:52px}.ver .vb i{width:6px;flex:1;border-radius:3px}
+.ver>div:nth-child(2){flex:1}
+
+.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 4px}
+.ab{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 2px 9px;border:1px solid var(--line);background:#fff;border-radius:14px;cursor:pointer;color:#141A33;font-size:12.5px;font-weight:500}
+.ab svg{width:22px;height:22px;stroke:#C24A35;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ab:first-child{background:#C24A35;border-color:#C24A35;color:#fff}.ab:first-child svg{stroke:#fff}
+.ab.rp svg{stroke:#8A90AA}
+
+.fsb{border:1px solid #D5D9E8;background:#fff;border-radius:12px;height:34px;padding:0 10px;font-size:15px;font-weight:700;color:#141A33;cursor:pointer;display:inline-flex;align-items:baseline;gap:1px}
+.fsb small{font-size:11px;font-weight:500}
+.blk{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:#fff}
+.bh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.bh b{flex:1;font-size:15.5px;color:#141A33}
+.bn{width:24px;height:24px;border-radius:12px;background:#141A33;color:#fff;font-size:12.5px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.stl{margin:0 0 8px;padding-left:20px;font-size:15px;line-height:1.7}
+.stl li::marker{color:#C24A35;font-weight:700}
+.kv2{width:100%;border-collapse:collapse;font-size:14.5px;margin-bottom:8px}
+.kv2 th{width:84px;text-align:left;vertical-align:top;color:var(--mute);font-weight:500;padding:6px 8px 6px 0}
+.kv2 td{padding:6px 0;border-bottom:1px solid #F0F1F7}
+.kv2 tr:last-child td{border-bottom:0}
+.rs{background:var(--tealT);border-radius:10px;padding:9px 12px;font-size:14.5px;color:#1F5F54;font-weight:500}
+.rs span{display:inline-block;background:#2F7F70;color:#fff;border-radius:6px;font-size:11.5px;padding:1px 7px;margin-right:8px;vertical-align:1px}
+.top{padding-right:12px}
+.hero{min-height:150px}
+</style>
+</head>
+<body>
+<div class="splash" id="splash" onclick="endSplash()"><div class="slogo" id="slogo"></div><div class="wm">PNB <span>PLUS</span></div><div class="ln"><b></b></div></div>
+<header class="top" id="top"></header>
+<div class="app">
+<aside class="side" id="side"></aside>
+<main class="main">
+<div class="demo" id="demo">시연판 · 샘플 데이터 · 접수·메소드는 이 브라우저에만 저장돼요 · 실제 이름·연락처는 입력하지 마세요 <b style="cursor:pointer;margin-left:8px" onclick="this.parentNode.classList.remove('show')">확인 ✕</b></div>
+<div class="wrap" id="view"></div>
+</main>
+</div>
+<nav class="nav" id="nav"></nav>
+<div id="ovl"></div>
+
+<script>
+/* ---------- 유틸 ---------- */
+const LOGO0='<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -35 420 535" class="lg" overflow="visible"><defs><linearGradient id="gr" gradientUnits="userSpaceOnUse" x1="40" y1="400" x2="240" y2="40"><stop offset="0" stop-color="#B02D3A"/><stop offset=".5" stop-color="#C5463F"/><stop offset="1" stop-color="#D2634F"/></linearGradient><linearGradient id="gy" gradientUnits="userSpaceOnUse" x1="55" y1="0" x2="330" y2="0"><stop offset="0" stop-color="#E6C65A"/><stop offset=".55" stop-color="#E3B24A"/><stop offset="1" stop-color="#DB8C45"/></linearGradient><linearGradient id="go" gradientUnits="userSpaceOnUse" x1="240" y1="30" x2="360" y2="210"><stop offset="0" stop-color="#D2634F"/><stop offset=".5" stop-color="#D9784A"/><stop offset="1" stop-color="#DD8F47"/></linearGradient><linearGradient id="gb" gradientUnits="userSpaceOnUse" x1="250" y1="215" x2="230" y2="460"><stop offset="0" stop-color="#6F8E86"/><stop offset=".12" stop-color="#8A8DB3"/><stop offset=".5" stop-color="#2E3F7C"/><stop offset="1" stop-color="#16295E"/></linearGradient><linearGradient id="gt" gradientUnits="userSpaceOnUse" x1="330" y1="190" x2="270" y2="290"><stop offset="0" stop-color="#4E9C84"/><stop offset="1" stop-color="#7F8DB5"/></linearGradient></defs><path d="M85,203 L290,205" stroke="url(#gy)" stroke-width="56" stroke-linecap="round" fill="none"/><path d="M300,200 C 292,240 262,262 240,290" stroke="url(#gt)" stroke-width="40" stroke-linecap="butt" fill="none"/><path d="M240,62 C 290,-6 372,18 363,100 C 358,160 300,198 215,214" stroke="url(#go)" stroke-width="62" stroke-linecap="butt" fill="none"/><path fill-rule="evenodd" fill="url(#gb)" d="M215,215 C 270,220 285,265 262,285 C 345,282 385,335 365,392 C 342,455 270,478 215,462 C 150,445 128,380 150,320 C 165,270 185,235 215,215 Z M215,372 C 212,395 245,398 283,388 C 318,378 312,358 290,354 C 262,350 222,350 215,372 Z"/><path d="M50,388 L 238,62" stroke="url(#gr)" stroke-width="68" stroke-linecap="round" fill="none"/></svg>';
+let LC=0;const lg=()=>{const k='L'+(++LC);return LOGO0.replace(/id="(g[a-z])"/g,'id="$1'+k+'"').replace(/url\(#(g[a-z])\)/g,'url(#$1'+k+')')};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mem={};
+const store={get(k,d){if(k in mem)return mem[k];try{const v=localStorage.getItem(k);if(v)return(mem[k]=JSON.parse(v))}catch(e){}return d},set(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const FS=[['작게',0.92],['보통',1],['크게',1.15],['아주 크게',1.3]];
+let fsI=store.get('pnb_fs',1);
+const fmt=(x,d=4)=>{if(!isFinite(x))return '—';const a=Math.abs(x);if(a!==0&&(a>=1e6||a<1e-4))return x.toExponential(3);return String(+x.toPrecision(d+1)).replace(/(\.\d*?)0+$/,'$1')};
+const num=id=>{const e=document.getElementById(id);return e&&e.value!==''?parseFloat(e.value):NaN};
+const ICON={
+search:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+home:'<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>',
+methods:'<svg viewBox="0 0 24 24"><path d="M9 3h6"/><path d="M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg>',
+calc:'<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg>',
+apply:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 2v4M16 2v4M4 10h16M9 15l2 2 4-4"/></svg>',
+history:'<svg viewBox="0 0 24 24"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/></svg>'};
+const NAV=[['home','홈'],['search','약전'],['calc','도구'],['apply','교육']];
+function brand(){return '<div class="brand"><div class="mk">'+lg()+'</div><div><b>PNB PLUS</b><small>약전 시험법</small></div></div>'}
+
+/* ---------- 약전 데이터 (제13개정, 고시 제2026-44호 · 별표 3 의약품각조 제1부에서 발췌) ---------- */
+const ITEMS=[
+{id:'glucosamine',ko:'결정글루코사민황산염',en:'Crystallized Glucosamine Sulfate',formula:'C12H26N2O14S',mw:456.42,cas:'원문 기재 없음',
+ chem:'글루코사민황산염 결정간격에 염화나트륨을 흡착시켜 안정화한 것',
+ tags:[['정성반응','n'],['TLC','n'],['IR','n'],['UV 정량(530 nm)','g']],page:'별표 3 의약품각조 제1부 · 약 8~9쪽(추정)',
+ info:[['함량 기준','이 약은 글루코사민황산염 (C12H26N2O14S) 76.0 ~ 84.0 %를 함유한다.'],['성상','이 약은 흰색 내지 연한 갈색의 결정성 가루로서 냄새는 없고 강한 짠맛이 있다. 이 약은 물에 녹으며 메탄올에는 녹기 어렵다.'],['선광도','D: +53 ± 1° ~ +65 ± 1° (3 시간) (10 % 수용액, 200 mm, 25 ℃)'],['pH','4.0 ~ 4.4 (5 % 수용액, 25 ℃)'],['수분','0.5 % 이하'],['강열잔분','0.2 % 이하 (1 g) · 결과에서 나트륨에 해당하는 24.78 %를 뺀다'],['저장법','기밀용기']],
+ ident:{list:['1) 글루코사민알데히드기 이 약 0.5 g을 물 10 mL에 녹이고 중성 또는 약알칼리성으로 pH를 조정하고 페링시액 수 mL를 넣은 다음 천천히 가온하면 산화제일구리의 빨간색 침전이 생긴다.','2) 글루코사민 이 약의 수용액 1 mL에 2 % 아세틸아세톤·0.5 mol/L 탄산수소나트륨액 1 mL를 넣고 증기욕 중에서 20 분간 가열하고 식힌 다음 에탄올 4 mL와 p-디메틸아미노벤즈알데히드시액 1 mL를 차례로 넣고 65 ~ 70 ℃에서 10 분간 가온하면 보라색을 나타낸다 (흡수 극대 파장: 535 ± 5 nm).','3) 황산염 가) 이 약의 수용액을 염산으로 산성으로 하여 염화바륨시액을 넣으면 흰색침전이 생기고 이 침전은 염산이나 질산에 녹지 않는다. 나) 이 약의 수용액에 아세트산납용액(9.5 → 100)을 넣으면 흰색침전이 생기고 이 침전은 아세트산암모늄시액에 녹는다.','4) 나트륨 이 약의 수용액에 코발트·아세트산우라닐시액 5 mL를 넣어 흔들어 섞으면 황금색 침전이 생긴다.','5) 염소 이 약의 수용액을 묽은질산으로 산성으로 하고 질산은용액을 넣으면 흰색침전이 생기며 이 침전은 암모니아액에 녹는다.','6) (TLC) 이 약 20 mg을 달아 물 2 mL를 넣어 녹여 검액으로 한다. 따로 글루코사민황산염표준품 약 20 mg을 달아 물 2 mL를 넣어 녹여 표준액으로 한다. 박층크로마토그래프법에 따라 검액 및 표준액 10 μL씩을 박층크로마토그래프용실리카겔(형광제 첨가) 박층판에 점적한다. 에탄올·암모니아수혼합액 (8 : 2)을 전개용매로 하여 약 10 cm 전개한 다음 바람에 말리고 105 ℃에서 10 분간 건조한 후 발색한다. 글루코사민은 Rf 값 0.4에서 황금색을 띤 파란색의 반점, 염소는 Rf 값 0.74에서 흰색반점을 나타낸다.','7) 이 약 및 글루코사민황산염표준품을 가지고 적외부스펙트럼측정법의 브롬화칼륨정제법에 따라 측정할 때 같은 파수에서 같은 강도의 흡수를 나타낸다.']},
+ purity:{list:['1) 중금속 이 약 2.0 g을 달아 제 1 법에 따라 조작하여 시험한다. 비교액에는 납표준액 2.0 mL를 넣는다 (10 ppm 이하).','2) 수분 0.5 % 이하','3) 강열잔분 0.2 % 이하 (1 g). 강열잔분시험법에 따라 시험하고 그 결과에서 나트륨에 해당하는 24.78 %를 빼 준다.'],lc:null},
+ assay:{kind:'자외가시부흡광도측정법 (유도체화 후 530 nm)',quote:'이 약 약 0.3 g을 정밀하게 달아 물을 넣어 녹여 250 mL로 하고 이 액 10.0 mL를 취하여 물을 넣어 250 mL로 하여 검액으로 한다. 따로 글루코사민황산염표준품 약 0.25 g을 정밀하게 달아 250 mL 용량플라스크에 넣고 물로 표선을 맞추고 이 액 10.0 mL를 취하여 물을 넣어 250 mL로 하여 표준액으로 한다. 검액, 표준액 및 물 각 5 mL씩을 시험관에 취하여 0.5 mol/L 탄산수소나트륨액에 2 %의 아세틸아세톤을 녹인 아세틸아세톤용액(쓸 때 만든다) 2 mL를 넣고 잘 섞어 증기욕 중에서 정확하게 20 분간 가열한다. 냉수로 식히고 무수에탄올 12 mL와 디메틸아미노벤즈알데히드 3.2 g을 염산 120 mL와 메탄올 120 mL의 혼합액에 녹인 디메틸아미노벤즈알데히드용액 2 mL를 순서대로 가한 다음 잘 섞고 65 ~ 70 ℃ 증기욕 중에서 정확하게 10 분간 가온한다. 냉수로 식혀 공시험액을 대조로 하여 자외가시부흡광도측정법에 따라 시험할 때 파장 530 nm에서의 흡광도 AT 및 AS를 측정한다.',
+  kv:[['방법','자외가시부흡광도측정법 (발색 후 530 nm)'],['검액','약 0.3 g → 물 250 mL → 10.0 mL를 물로 250 mL'],['표준액','글루코사민황산염표준품 약 0.25 g → 물 250 mL → 10.0 mL를 물로 250 mL'],['발색','각 5 mL + 아세틸아세톤용액 2 mL, 증기욕 20 분 → 냉각 → 무수에탄올 12 mL + 디메틸아미노벤즈알데히드용액 2 mL, 65~70 ℃ 증기욕 10 분'],['대조','공시험액 (물 5 mL로 동일 조작)'],['측정','530 nm에서 AT (검액), AS (표준액)'],['계산식','글루코사민황산염의 양 (mg) = 표준품의 양 (mg) × AT/AS 형태로 읽히나 원문 수식이 그림이라 확실치 않음 → 원문 확인']]}},
+{id:'gliclazide',ko:'글리클라지드',en:'Gliclazide',formula:'C15H21N3O3S',mw:323.41,cas:'21187-98-4',
+ chem:'N-((Hexahydrocyclopenta[c]pyrrol-2(1H)-yl)carbamoyl)-4-methylbenzenesulfonamide',
+ tags:[['IR','n'],['융점','n'],['LC 순도시험','t'],['적정 정량','g']],page:'별표 3 의약품각조 제1부 · 약 42~43쪽(추정)',
+ info:[['함량 기준','이 약을 건조한 것은 정량할 때 글리클라지드 (C15H21N3O3S) 99.0 ~ 101.0 %를 함유한다.'],['성상','이 약은 흰색의 결정성 가루이다. 이 약은 디클로로메탄에 잘 녹고 아세톤에 조금 녹으며 에탄올(95)에 녹기 어렵고 물에는 거의 녹지 않는다.'],['융점','165 ~ 169 ℃'],['건조감량','0.25 % 이하 (1 g, 105 ℃, 2 시간)'],['강열잔분','0.1 % 이하 (1 g)'],['저장법','밀폐용기']],
+ ident:{list:['이 약 및 글리클라지드표준품을 가지고 적외부 스펙트럼측정법의 브롬화칼륨정제법에 따라 측정할 때 같은 파수에서 같은 강도의 흡수를 나타낸다.']},
+ purity:{list:['1) 중금속 이 약 1.5 g을 달아 제 2 법에 따라 조작하여 시험한다. 비교액에는 납표준액 1.5 mL를 넣는다 (10 ppm 이하).','2) 유연물질 Ⅰ (LC) 검액 및 표준액 (2) 50 μL를 가지고 유연물질시험의 조건으로 액체크로마토그래프법에 따라 시험할 때 검액에서 얻은 유연물질 Ⅰ에 해당하는 피크의 면적은 표준액 (2)에서 얻은 피크의 면적보다 크지 않다 (2 ppm).','3) 유연물질 (LC) 아래 조작조건으로 액체크로마토그래프법에 따라 시험한다.'],
+  lcTitle:'3) 유연물질 · 조작조건',
+  lc:[['검출기','자외부흡광광도계 (측정파장 235 nm)'],['칼럼','안지름 약 4 mm, 길이 약 25 cm인 스테인레스 강관에 5 μm의 액체크로마토그래프용 옥틸실릴실리카겔을 충전한다.'],['이동상','물·아세토니트릴·트리플루오로아세트산·트리에틸아민 혼합액 (55 : 45 : 0.1 : 0.1)'],['유량','0.9 mL/분'],['주입량','검액, 표준액 (1) 및 표준액 (3) 20 μL씩'],['칼럼 온도','원문 기재 없음'],['시스템적합성','표준액 (2) 20 μL를 가지고 조작할 때 두 주피크의 높이가 기록장치 풀스케일의 50 % 이상이 되도록 조정한다. 두 피크의 분리도는 1.8 이상이다.'],['판정','유연물질 Ⅱ 피크면적 ≤ 표준액 (3) 주피크면적 (0.1 %) / 그 외 각 피크 ≤ 표준액 (1) 주피크면적 (0.1 %) / 이들 피크의 합계면적 ≤ 표준액 (1) 주피크면적의 2 배 (0.2 %) / 표준액 (1) 주피크면적의 0.2 배보다 작은 피크는 제외']]},
+ assay:{kind:'적정 (전위차적정법)',quote:'이 약 약 0.3 g을 정밀하게 달아 아세트산(100) 50 mL를 넣어 녹이고 0.1 mol/L 과염소산으로 적정한다 (적정종말점검출법의 전위차적정법). 따로 공시험을 하여 보정한다.\n0.1 mol/L 과염소산 1 mL = 32.34 mg C15H21N3O3S',
+  kv:[['방법','적정 · 전위차적정법'],['검체량','약 0.3 g (정밀)'],['용매','아세트산(100) 50 mL'],['적정액','0.1 mol/L 과염소산'],['보정','공시험'],['환산계수','0.1 mol/L 과염소산 1 mL = 32.34 mg C15H21N3O3S']]}},
+{id:'glycyrrhizinate',ko:'글리시리진산이칼륨',en:'Dipotassium Glycyrrhizinate',formula:'C42H60K2O16',mw:899.13,cas:'68797-35-3',
+ chem:'(3β,20β)-20-Carboxy-11-oxo-30-norolean-12-en-3-yl-2-O-β-D-glucopyranuronosyl-α-D-glucopyranosiduronic acid potassium salt (1:2)',
+ tags:[['정성반응','n'],['TLC','n'],['UV 정량','g']],page:'별표 3 의약품각조 제1부 · 약 41쪽(추정)',
+ info:[['함량 기준','이 약은 정량할 때 환산한 무수물에 대하여 글리시리진산이칼륨 (C42H60K2O16) 95.0 ~ 101.0 %를 함유한다.'],['성상','이 약은 흰색 ~ 연한 노란색의 가루로 냄새는 없고 특이한 감미가 있다. 이 약은 물 또는 묽은에탄올에 잘 녹으며 에탄올에 매우 녹기 어렵고, 클로로포름 또는 에테르에는 거의 녹지 않는다.'],['pH','5.0 ~ 6.0 (1 % 수용액)'],['수분','8.0 % 이하 (0.1 g, 용량적정법, 직접적정)'],['강열잔분','18.0 ~ 21.0 % (2.0 g, 무수물 환산)'],['저장법','기밀용기']],
+ ident:{list:['1) 이 약을 회화하여 얻은 잔류물은 칼륨염의 정성반응을 나타낸다.','2) 이 약 0.5 g에 1 mol/L 염산시액 10 mL를 넣고 10 분간 끓여 식힌 다음 침전을 여과하여 물로 씻고 105 ℃에서 1 시간 건조한다. 건조물의 에탄올용액(1 → 1000) 1 mL에 2,6-디-3부틸-p-크레솔시액 0.5 mL 및 수산화나트륨용액(1 → 5) 1 mL를 넣고 수욕에서 90 분간 가열할 때 적자색 ~ 자주색의 부유물이 생긴다.','3) (TLC) 이 약 약 10 mg을 달아 메탄올 10 mL를 넣어 녹여 검액으로 한다. 따로 글리시리진산이칼륨표준품 약 10 mg을 달아 메탄올 10 mL를 넣어 녹여 표준액으로 한다. 박층크로마토그래프법에 따라 시험한다. 검액 및 표준액 10 μL씩을 박층크로마토그래프용실리카겔(형광제 첨가)을 써서 만든 박층판에 점적한다. 메탄올·톨루엔·아세트산(100)혼합액 (7 : 2 : 1)을 전개용매로 하여 약 15 cm 전개한 다음 박층판을 바람에 말린다. 자외선(주파장 254 nm)을 쪼일 때 검액 및 표준액에서 얻은 반점의 색상 및 Rf 값은 같다.']},
+ purity:{list:['1) 용해상태 이 약 1.0 g에 물 20 mL를 넣어 녹일 때 액은 무색 ~ 연한 노란색이며 맑다.','2) 염화물 염화물시험법에 따라 시험한다 (0.014 % 이하).','3) 황산염 황산염시험법에 따라 시험한다 (0.029 % 이하).','4) 중금속 강열잔분에서 얻은 잔류물로 중금속시험법에 따라 시험한다. 비교액에는 납표준액 2.0 mL를 넣는다 (10 ppm 이하).','5) 비소 이 약 0.5 g을 달아 제 3 법에 따라 조작하여 시험한다 (4 ppm 이하).'],lc:null},
+ assay:{kind:'자외가시부흡광도측정법',quote:'이 약 약 0.1 g을 정밀하게 달아 물을 넣어 500 mL로 한다. 이 액 10.0 mL를 취하여 물을 넣어 50 mL로 하여 검액으로 한다. 따로 니코틴산아미드표준품을 데시케이터(감압, 실리카겔)에서 4 시간 건조한 다음 그 약 20 mg을 정밀하게 달아 물을 넣어 200 mL로 한다. 이 액 10.0 mL를 취하여 물을 넣어 50 mL로 하여 표준액으로 한다. 자외가시부흡광도측정법에 따라 시험하여 검액은 파장 257 nm 부근의 흡수극대파장에서 흡광도 AT, 표준액은 파장 261 nm 부근의 흡수극대파장의 흡광도 AS를 각각 측정한다.',
+  kv:[['방법','자외가시부흡광도측정법'],['검액','약 0.1 g → 물 500 mL → 10.0 mL를 물로 50 mL (계산: 약 0.04 mg/mL)'],['표준액','니코틴산아미드표준품 약 20 mg → 물 200 mL → 10.0 mL를 물로 50 mL (계산: 약 0.02 mg/mL)'],['측정','검액: 257 nm 부근 흡수극대 AT / 표준액: 261 nm 부근 흡수극대 AS'],['계산식','원문에 수식이 그림으로 들어 있어 텍스트로 옮기지 못함 → 원문 확인']]}}
+];
+const byId=id=>ITEMS.find(x=>x.id===id);
+
+/* ---------- 교육 차수 (샘플) ---------- */
+const SESS=[{id:1,label:'1차',date:'2026-12-16 (수)',time:'19:00–21:00',cap:20},{id:2,label:'2차',date:'2026-12-23 (수)',time:'19:00–21:00',cap:20},{id:3,label:'3차',date:'2026-12-30 (수)',time:'19:00–21:00',cap:20}];
+const COURSE='HPLC 현업 실무 입문 (샘플 과정)';
+const apps=()=>store.get('pnb_apps',[]);
+const closed=()=>store.get('pnb_closed',{});
+const cnt=id=>apps().filter(a=>a.sess===id).length;
+
+/* ---------- 라우터 ---------- */
+let cardTab='purity',calcTab='std',applyTab='form',selSess=null,mask=true,sheetTab='sessions',editing=null;
+function route(){
+ const h=(location.hash||'#home').slice(1);
+ const base=h.startsWith('card-')?'card':h;
+ const grp={home:'home',history:'home',search:'search',card:'search',calc:'calc',methods:'calc',trouble:'calc',assay:'calc',apply:'apply',admin:'apply'};
+ const cur=grp[base]||'home';
+ $('#side').innerHTML=brand().replace('class="brand"','class="brand" style="padding:6px 8px 16px"')+NAV.map(([k,t])=>`<a href="#${k}" class="${k===cur?'on':''}">${ICON[k]}${t}</a>`).join('');
+ $('#nav').innerHTML=NAV.map(([k,t])=>`<a href="#${k}" class="${k===cur?'on':''}">${ICON[k]}${t}</a>`).join('');
+ const v=$('#view');
+ if(base==='card'&&byId(h.slice(5)))v.innerHTML=cardView(byId(h.slice(5)));
+ else if(base==='assay')v.innerHTML=assayView();
+ else if(base==='trouble')v.innerHTML=troubleView();
+ else if(base==='methods')v.innerHTML=methodsView();
+ else if(base==='calc')v.innerHTML=calcView();
+ else if(base==='apply')v.innerHTML=applyView();
+ else if(base==='admin')v.innerHTML=`<a class="back" href="#apply">‹ 교육 신청으로</a><h1>접수 관리</h1><p class="sub">대표님 화면 · 시연용 미리보기</p>${adminView()}`;
+ else if(base==='history')v.innerHTML=historyView();
+ else if(base==='search')v.innerHTML=searchView();
+ else v.innerHTML=homeView();
+ if(base==='calc')calcRun();
+ if(base==='assay')asyCalc();
+ applyFs();window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+function go(h){if(location.hash==='#'+h)route();else location.hash=h}
+
+/* ---------- 모달 / 복사 ---------- */
+function modal(html){$('#ovl').innerHTML='<div class="ov" onclick="if(event.target===this)closeM()"><div class="md">'+html+'</div></div>'}
+function closeM(){$('#ovl').innerHTML=''}
+async function copyTxt(id,btn){const el=document.getElementById(id);el.select();let ok=false;try{await navigator.clipboard.writeText(el.value);ok=true}catch(e){try{ok=document.execCommand('copy')}catch(_){}}
+ btn.textContent=ok?'복사했어요':'길게 눌러 직접 복사해 주세요'}
+function textModal(title,text,note){modal(`<h2>${esc(title)}</h2>${note?`<p class="note">${esc(note)}</p>`:''}<textarea id="tx" rows="9" readonly>${esc(text)}</textarea><div class="row" style="margin-top:10px"><button class="btn p" onclick="copyTxt('tx',this)">복사</button><button class="btn" onclick="closeM()">닫기</button></div>`)}
+
+/* ---------- 홈(검색) ---------- */
+let q='',scope='all';
+function match(it){
+ if(!q.trim())return true;const s=q.trim().toLowerCase();
+ const f={name:[it.ko,it.en],chem:[it.chem],fc:[it.formula,it.cas]};
+ const pool=scope==='all'?[].concat(f.name,f.chem,f.fc):f[scope];
+ return pool.some(x=>x.toLowerCase().includes(s));
+}
+function nextSess(){const t=new Date();t.setHours(0,0,0,0);for(const s of SESS){const n=Math.round((new Date(s.date.slice(0,10)+'T00:00:00')-t)/864e5);if(n>=0&&!closed()[s.id]&&s.cap-cnt(s.id)>0)return{s,n}}return null}
+function homeView(){
+ const ns=nextSess();
+ return `<div class="hero"><div class="hl">${lg()}</div><div class="k">PNB PLUS</div><h1>약전을<br>내 손안에</h1>
+</div>
+ ${ns?`<div class="next"><div class="nb"><span>다음 교육</span><b>${ns.n===0?'오늘':'D-'+ns.n}</b></div><div style="flex:1;min-width:0"><div style="font-weight:700;color:#141A33">${COURSE}</div><div class="note">${ns.s.label} · ${ns.s.date} ${ns.s.time}<br>잔여 ${ns.s.cap-cnt(ns.s.id)} / ${ns.s.cap}명</div></div><button class="btn p s" onclick="selSess=${ns.s.id};applyTab='form';go('apply')">신청</button></div>`:''}
+ <a class="card navy" href="#history" style="display:block;margin-top:14px"><div class="bar"><i style="background:#C24A35"></i><i style="background:#E3BC4B"></i><i style="background:#2F7F70"></i></div><div class="l" style="margin-top:4px">적용 중인 약전</div><div style="font-size:18px;font-weight:700">대한민국약전</div><div class="l">식약처 고시 제2026-44호 · 2026.6.29 · 개정 이력 보기 ›</div></a>`
+}
+let favs=store.get('pnb_fav',['glucosamine','gliclazide','glycyrrhizinate']),showAll=false;
+function toggleFav(id){favs=favs.includes(id)?favs.filter(x=>x!==id):favs.concat(id);store.set('pnb_fav',favs);if((location.hash||'').startsWith('#card-'))route();else renderList()}
+const starBtn=id=>`<button class="st ${favs.includes(id)?'on':''}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${id}')" aria-label="즐겨찾기">${favs.includes(id)?'★':'☆'}</button>`;
+function searchView(){
+ return `<h1>약전</h1><p class="sub">품목을 검색하거나 즐겨찾기에서 바로 열어요.</p>
+ <div class="srow"><div class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B6385" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="text" value="${esc(q)}" placeholder="성분명 · 화학명 · 분자식 · CAS" oninput="q=this.value;renderList()" onkeydown="if(event.key==='Enter'){renderList();this.blur()}" autocomplete="off"></div><button class="btn p" onclick="renderList();document.getElementById('q').blur()">검색</button></div>
+ <div class="chips" style="margin-top:10px">${[['all','전체'],['name','성분명'],['chem','화학명'],['fc','분자식·CAS']].map(([k,t])=>`<span class="chip ${scope===k?'on':''}" onclick="scope='${k}';route()">${t}</span>`).join('')}</div>
+ <div class="chips"><span class="note" style="align-self:center">예</span>${['글루코사민','글리클라지드','Glycyrrhizinate','C12H26N2O14S'].map(x=>`<span class="chip" onclick="q='${x}';scope='all';route()">${x}</span>`).join('')}</div>
+ <div id="sbody">${sbody()}</div>
+ <p class="note" style="margin-top:14px">시연판에는 의약품각조 제1부에서 실제 원문을 확인한 3개 품목만 넣었어요. 정식 앱에서는 전체 품목을 같은 방식으로 검색해요.</p>`}
+function sbody(){
+ const k=q.trim();
+ if(k){const L=ITEMS.filter(match);return `<div class="note" style="margin:10px 2px 8px">검색 결과 ${L.length}개</div>`+listHtml(L,true)}
+ const F=ITEMS.filter(it=>favs.includes(it.id));
+ let h=`<div class="gh" style="margin-top:12px">★ 즐겨찾기<span>${F.length}</span></div>`+(F.length?listHtml(F,true,true):'<div class="card note" style="text-align:center">☆ 를 눌러 자주 찾는 품목을 추가하세요.</div>');
+ h+=`<button class="btn" style="width:100%;margin-top:14px" onclick="showAll=!showAll;renderList()">${showAll?'전체 품목 접기':'전체 품목 보기 ('+ITEMS.length+')'}</button>`;
+ if(showAll)h+=`<div class="chob" id="chob">${choBar()}</div>`+listHtml(ITEMS,false);
+ return h}
+const CHO=['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+const CMAP={'ㄲ':'ㄱ','ㄸ':'ㄷ','ㅃ':'ㅂ','ㅆ':'ㅅ','ㅉ':'ㅈ'};
+const ALLC=['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+function cho(n){const c=n.charCodeAt(0);if(c>=0xAC00&&c<=0xD7A3){const x=ALLC[Math.floor((c-0xAC00)/588)];return CMAP[x]||x}return /[A-Za-z]/.test(n[0])?n[0].toUpperCase():'#'}
+let chof='전체';
+const rowH=it=>`<a class="rw" href="#card-${it.id}"><div style="min-width:0"><div class="nm">${it.ko}</div><div class="en">${it.en}</div></div><div class="rt">${starBtn(it.id)}${it.tags.slice(-2).map(([t,c])=>`<span class="tag ${c}">${t}</span>`).join('')}</div></a>`;
+function listHtml(L,noF,flat){
+ if(!L.length)return '<div class="card note">검색 결과가 없어요.</div>';
+ const F=(noF||chof==='전체')?L:L.filter(it=>cho(it.ko)===chof);
+ if(!F.length)return '<div class="card note">'+chof+' 로 시작하는 품목이 없어요.</div>';
+ if(flat)return `<div class="gl">${F.slice().sort((a,b)=>a.ko.localeCompare(b.ko,'ko')).map(rowH).join('')}</div>`;
+ const G={};F.slice().sort((a,b)=>a.ko.localeCompare(b.ko,'ko')).forEach(it=>{(G[cho(it.ko)]=G[cho(it.ko)]||[]).push(it)});
+ return Object.keys(G).sort((a,b)=>(CHO.indexOf(a)<0?99:CHO.indexOf(a))-(CHO.indexOf(b)<0?99:CHO.indexOf(b))||a.localeCompare(b)).map(g=>`<div class="gh">${g}<span>${G[g].length}</span></div><div class="gl">${G[g].map(rowH).join('')}</div>`).join('')}
+function choBar(){const have=new Set(ITEMS.filter(match).map(it=>cho(it.ko)));
+ return ['전체'].concat(CHO).map(c=>`<span class="cho ${chof===c?'on':''} ${c!=='전체'&&!have.has(c)?'off':''}" onclick="${c!=='전체'&&!have.has(c)?'':`chof='${c}';renderList()`}">${c}</span>`).join('')}
+function renderList(){const e=$('#sbody');if(e)e.innerHTML=sbody()}
+
+/* ---------- 시험법 카드 ---------- */
+
+/* ---------- 시험 블록 (기기별 구조화) ---------- */
+const TGC={정성:'g',정색:'g',TLC:'t',IR:'n',LC:'c',한도:'',조건:'n'};
+const BLK={
+glucosamine:{ident:[
+ {t:'글루코사민알데히드기',tag:'정성',steps:['이 약 0.5 g을 물 10 mL에 녹임','중성 ~ 약알칼리성으로 pH 조정','페링시액 수 mL를 넣고 천천히 가온'],res:'산화제일구리의 빨간색 침전'},
+ {t:'글루코사민',tag:'정색',steps:['수용액 1 mL + 2 % 아세틸아세톤·0.5 mol/L 탄산수소나트륨액 1 mL','증기욕 20 분 가열 후 식힘','에탄올 4 mL + p-디메틸아미노벤즈알데히드시액 1 mL','65 ~ 70 ℃ 10 분 가온'],res:'보라색 (흡수극대 535 ± 5 nm)'},
+ {t:'황산염 (염화바륨)',tag:'정성',steps:['수용액을 염산으로 산성으로 함','염화바륨시액 첨가'],res:'흰색 침전 · 염산·질산에 녹지 않음'},
+ {t:'황산염 (아세트산납)',tag:'정성',steps:['수용액에 아세트산납용액 (9.5 → 100) 첨가'],res:'흰색 침전 · 아세트산암모늄시액에 녹음'},
+ {t:'나트륨',tag:'정성',steps:['수용액에 코발트·아세트산우라닐시액 5 mL를 넣고 흔들어 섞음'],res:'황금색 침전'},
+ {t:'염소',tag:'정성',steps:['수용액을 묽은질산으로 산성으로 함','질산은용액 첨가'],res:'흰색 침전 · 암모니아액에 녹음'},
+ {t:'박층크로마토그래프법',tag:'TLC',kv:[['검액','이 약 20 mg + 물 2 mL'],['표준액','글루코사민황산염표준품 약 20 mg + 물 2 mL'],['박층판','실리카겔 (형광제 첨가)'],['점적량','검액·표준액 10 μL씩'],['전개용매','에탄올·암모니아수혼합액 (8 : 2)'],['전개 거리','약 10 cm'],['건조','바람에 말린 후 105 ℃ 10 분'],['발색 가)','2 mol/L 과망간산칼륨액·4 mol/L 염산액 (1:1)으로 염소증기 포화한 전개조에 넣고 과량의 염소를 날린 뒤 용액 (Ⅰ) 분무'],['발색 나)','닌히드린에탄올용액 분무 후 110 ℃ 수 분 가온'],['용액 (Ⅰ)','물 150 mL + 아세트산(100) 3 mL, 요오드화칼륨 1 g, o-톨리딘 100 mg을 녹여 여과']],res:'가) 글루코사민 Rf 약 0.4 황금색을 띤 파란 반점, 염소 Rf 약 0.74 흰 반점 / 나) 분홍 배경에 글루코사민 보라색 반점, 황산염 노란 반점'},
+ {t:'적외부스펙트럼측정법',tag:'IR',kv:[['방법','브롬화칼륨정제법'],['대조','글루코사민황산염표준품']],res:'같은 파수에서 같은 강도의 흡수'}],
+ purity:[
+ {t:'중금속',tag:'한도',kv:[['검체량','2.0 g'],['방법','제 1 법'],['비교액','납표준액 2.0 mL']],res:'10 ppm 이하'},
+ {t:'수분',tag:'한도',kv:[],res:'0.5 % 이하'},
+ {t:'강열잔분',tag:'한도',kv:[['검체량','1 g'],['보정','결과에서 나트륨에 해당하는 24.78 %를 뺌']],res:'0.2 % 이하'}]},
+glycyrrhizinate:{ident:[
+ {t:'칼륨염',tag:'정성',steps:['이 약을 회화','잔류물로 칼륨염의 정성반응'],res:'칼륨염의 정성반응 양성'},
+ {t:'가수분해 정색반응',tag:'정색',steps:['이 약 0.5 g + 1 mol/L 염산시액 10 mL, 10 분 끓여 식힘','침전을 여과하여 물로 씻고 105 ℃ 1 시간 건조','건조물의 에탄올용액 (1 → 1000) 1 mL + 2,6-디-3부틸-p-크레솔시액 0.5 mL + 수산화나트륨용액 (1 → 5) 1 mL','수욕에서 90 분 가열'],res:'적자색 ~ 자주색의 부유물'},
+ {t:'박층크로마토그래프법',tag:'TLC',kv:[['검액','이 약 약 10 mg + 메탄올 10 mL'],['표준액','글리시리진산이칼륨표준품 약 10 mg + 메탄올 10 mL'],['박층판','실리카겔 (형광제 첨가)'],['점적량','검액·표준액 10 μL씩'],['전개용매','메탄올·톨루엔·아세트산(100) (7 : 2 : 1)'],['전개 거리','약 15 cm'],['건조','바람에 말림'],['검출','자외선 (주파장 254 nm)']],res:'검액과 표준액 반점의 색상 및 Rf 값이 같다'}],
+ purity:[
+ {t:'용해상태',tag:'정성',steps:['이 약 1.0 g + 물 20 mL에 녹임'],res:'무색 ~ 연한 노란색, 맑음'},
+ {t:'염화물',tag:'한도',kv:[['방법','염화물시험법']],res:'0.014 % 이하'},
+ {t:'황산염',tag:'한도',kv:[['방법','황산염시험법']],res:'0.029 % 이하'},
+ {t:'중금속',tag:'한도',kv:[['시료','강열잔분에서 얻은 잔류물'],['비교액','납표준액 2.0 mL']],res:'10 ppm 이하'},
+ {t:'비소',tag:'한도',kv:[['검체량','0.5 g'],['방법','제 3 법']],res:'4 ppm 이하'}]},
+gliclazide:{ident:[
+ {t:'적외부스펙트럼측정법',tag:'IR',kv:[['방법','브롬화칼륨정제법'],['대조','글리클라지드표준품']],res:'같은 파수에서 같은 강도의 흡수'}],
+ purity:[
+ {t:'중금속',tag:'한도',kv:[['검체량','1.5 g'],['방법','제 2 법'],['비교액','납표준액 1.5 mL']],res:'10 ppm 이하'},
+ {t:'유연물질 Ⅰ',tag:'LC',kv:[['주입량','검액·표준액 (2) 50 μL'],['조건','유연물질시험의 LC 조건']],res:'검액의 유연물질 Ⅰ 피크면적 ≤ 표준액 (2) 피크면적 (2 ppm)'},
+ {t:'유연물질',tag:'LC',kv:null,res:null}]}
+};
+function blkHtml(b,i){
+ const c=TGC[b.tag]||'';
+ let h=`<div class="blk"><div class="bh"><span class="bn">${i+1}</span><b>${esc(b.t)}</b><span class="tag ${c}">${esc(b.tag)}</span></div>`;
+ if(b.steps)h+='<ol class="stl">'+b.steps.map(x=>`<li>${esc(x)}</li>`).join('')+'</ol>';
+ if(b.kv&&b.kv.length)h+='<table class="kv2">'+b.kv.map(([a,v])=>`<tr><th>${esc(a)}</th><td>${esc(v)}</td></tr>`).join('')+'</table>';
+ if(b.res)h+=`<div class="rs"><span>${b.tag==='한도'?'한도':'판정'}</span>${esc(b.res)}</div>`;
+ return h+'</div>'}
+function cardView(it){
+ const T=[['purity','순도시험'],['ident','확인시험'],['assay','정량법'],['info','기본정보']];
+ let body='';
+ if(cardTab==='info')body=`<table class="kv">${[['화학명',it.chem],['분자식',it.formula],['분자량',it.mw],['CAS',it.cas]].concat(it.info).map(([a,b])=>`<tr><th>${a}</th><td>${esc(b)}</td></tr>`).join('')}</table>`;
+ if(cardTab==='ident')body=BLK[it.id].ident.map(blkHtml).join('');
+ if(cardTab==='purity'){const P=BLK[it.id].purity.map(b=>b.kv===null?Object.assign({},b,{kv:it.purity.lc,res:'유연물질 Ⅱ ≤ 표준액 (3) 주피크 (0.1 %) · 그 외 각 피크 ≤ 표준액 (1) 주피크 (0.1 %) · 합계 ≤ 표준액 (1) 주피크의 2 배 (0.2 %) · 0.2 배 미만 피크는 제외'}):b);body=P.map(blkHtml).join('')}
+ if(cardTab==='assay')body=`<span class="tag g">${it.assay.kind}</span><table class="kv">${it.assay.kv.map(([a,b])=>`<tr><th>${a}</th><td>${esc(b)}</td></tr>`).join('')}</table><h2 style="margin-top:12px">원문</h2><div class="quote">${esc(it.assay.quote)}</div>`;
+ return `<a class="back" href="#search">‹ 검색으로</a>
+ <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap"><h1 style="margin:4px 0 2px">${it.ko}</h1>${starBtn(it.id)}</div><div class="sub">${it.en}</div>
+ <div>${[it.formula,'분자량 '+it.mw,'CAS '+it.cas].map(x=>`<span class="tag n">${x}</span>`).join('')}</div>
+ <div class="acts"><button class="ab" onclick="copyToMethod('${it.id}')"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/></svg><span>내 메소드</span></button><button class="ab" onclick="toAssay('${it.id}')"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg><span>정량 계산</span></button><button class="ab" onclick="toCalc('${it.id}')"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg><span>농도 계산</span></button><button class="ab rp" onclick="report('${it.id}')"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg><span>오류 신고</span></button></div>
+ <div class="tabs">${T.map(([k,t])=>`<span class="tab ${cardTab===k?'on':''}" onclick="cardTab='${k}';route()">${t}</span>`).join('')}</div>
+ <div class="card">${body}</div>
+ <p class="src">원문 · ${it.page}</p>
+ <p class="note" style="margin-top:10px">학습·참고용이에요. 공식 판단은 식약처 고시 원문 기준이고, 쪽수는 텍스트 추출로 추정한 값이라 원문과 대조가 필요해요.</p>`
+}
+function report(id){const it=byId(id);modal(`<h2>오류 신고</h2><p class="note">품목·항목·버전이 자동으로 들어가요. 내용만 적고 복사해서 보내 주세요. (정식 앱에서는 메일·카카오톡 공유창으로 바로 열려요)</p><textarea id="tx" rows="7">[약전 시험법 오류 신고]\n품목: ${it.ko} (${it.en})\n항목: ${({purity:'순도시험',ident:'확인시험',assay:'정량법',info:'기본정보'})[cardTab]}\n기준: 대한민국약전 고시 제2026-44호\n앱: 시연판 v0.1\n내용: </textarea><div class="row" style="margin-top:10px"><button class="btn p" onclick="copyTxt('tx',this)">복사</button><button class="btn" onclick="closeM()">닫기</button></div>`)}
+
+/* ---------- 내 메소드 ---------- */
+const TECH=['HPLC','UV','TLC','적정','GC','기타'];
+const TDESC={HPLC:'액체크로마토그래프',UV:'자외가시부 흡광도',TLC:'박층크로마토그래프',적정:'적정법',GC:'가스크로마토그래프',기타:'그 밖의 방법'};
+const TCOL={HPLC:'#C24A35',UV:'#2F7F70',TLC:'#C9962B',적정:'#6B7A99',GC:'#8A5FB0',기타:'#9AA0B8'};
+const FLD={
+ HPLC:[['col','컬럼','예: C18, 4.6 × 250 mm, 5 μm'],['mob','이동상','조성·비율'],['wl','검출 파장 (nm)',''],['flow','유량 (mL/분)',''],['inj','주입량 (μL)',''],['temp','칼럼 온도 (℃)',''],['run','분석 시간 (분)','']],
+ UV:[['wl','측정 파장 (nm)','예: 257 / 261'],['cell','셀 길이 (mm)','예: 10'],['solv','용매·블랭크',''],['ref','표준품',''],['dil','희석 조건','예: 0.1 g → 500 mL, 10 → 50 mL'],['react','발색 조건 (해당 시)','']],
+ TLC:[['plate','박층판','예: 실리카겔 (형광제 첨가)'],['dev','전개용매','조성·비율'],['dist','전개 거리 (cm)',''],['spot','점적량 (μL)',''],['det','검출·발색','예: UV 254 nm, 닌히드린'],['rf','Rf 값','']],
+ 적정:[['titrant','적정액','예: 0.1 mol/L 과염소산'],['endp','종말점 검출','예: 전위차적정법'],['wt','검체량',''],['solv','용매',''],['eq','1 mL 해당량','예: 32.34 mg'],['blank','공시험 보정','']],
+ GC:[['col','컬럼',''],['carr','운반가스·유량',''],['injt','주입구 (온도·분할비)',''],['oven','오븐 온도 프로그램',''],['detg','검출기·온도',''],['inj','주입량 (μL)','']],
+ 기타:[]
+};
+const getF=(m,k)=>(m.f&&m.f[k]!==undefined)?m.f[k]:(m[k]||'');
+const methods=()=>store.get('pnb_methods',[]);
+let mflt='전체';
+function copyToMethod(id){const it=byId(id);
+ const kind=cardTab==='assay'?'정량':cardTab==='ident'?'확인':'순도';
+ let p={name:it.ko+' '+kind+' (내 조건)',sub:it.ko,link:it.id,src:it.page,tech:'기타',f:{},memo:''};
+ if(cardTab==='purity'&&it.purity.lc){p.tech='HPLC';p.f={col:'4 mm × 25 cm, 5 μm 옥틸실릴실리카겔',mob:'물·아세토니트릴·트리플루오로아세트산·트리에틸아민 (55:45:0.1:0.1)',wl:'235',flow:'0.9',inj:'20'}}
+ else if(cardTab==='assay'){
+  if(it.id==='gliclazide'){p.tech='적정';p.f={titrant:'0.1 mol/L 과염소산',endp:'전위차적정법',wt:'약 0.3 g (정밀)',solv:'아세트산(100) 50 mL',eq:'32.34 mg C15H21N3O3S',blank:'공시험으로 보정'}}
+  else if(it.id==='glucosamine'){p.tech='UV';p.f={wl:'530',solv:'공시험액(물)',ref:'글루코사민황산염표준품',dil:'0.3 g → 250 mL, 10 → 250 mL',react:'아세틸아세톤 증기욕 20분 → 디메틸아미노벤즈알데히드 65~70 ℃ 10분'}}
+  else{p.tech='UV';p.f={wl:'257 / 261',solv:'물',ref:'니코틴산아미드표준품',dil:'0.1 g → 500 mL, 10 → 50 mL'}}}
+ else if(cardTab==='ident'&&it.id==='glycyrrhizinate'){p.tech='TLC';p.f={plate:'실리카겔 (형광제 첨가)',dev:'메탄올·톨루엔·아세트산(100) (7:2:1)',dist:'약 15',spot:'10',det:'UV 254 nm'}}
+ else if(cardTab==='ident'&&it.id==='glucosamine'){p.tech='TLC';p.f={plate:'실리카겔 (형광제 첨가)',dev:'에탄올·암모니아수 (8:2)',dist:'약 10',spot:'10',det:'닌히드린, 가열 후 확인'}}
+ editing={id:null,data:p};location.hash='methods'}
+function methodsView(){
+ if(editing&&editing.pick)return techPick();
+ if(editing)return methodForm();
+ const all=methods(),L=mflt==='전체'?all:all.filter(m=>m.tech===mflt);
+ const cnt=t=>t==='전체'?all.length:all.filter(m=>m.tech===t).length;
+ return `${seg2('m')}<div class="row" style="justify-content:space-between;align-items:center"><h1>내 메소드</h1><button class="btn p s" onclick="editing={id:null,pick:true};route()">+ 새 메소드</button></div>
+ <p class="sub">장비(기법)별로 항목이 달라요. 이 기기(브라우저)에만 저장되고, 회사 자료·미공개 정보는 입력하지 마세요.</p>
+ <div class="chips">${['전체'].concat(TECH).map(t=>`<span class="chip ${mflt===t?'on':''}" onclick="mflt='${t}';route()">${t} ${cnt(t)}</span>`).join('')}</div>
+ <div class="ok" style="background:var(--goldT);border-color:var(--gold);color:#5A4400">백업이 없으면 기기를 바꿀 때 사라져요 · <b style="cursor:pointer;color:var(--navy)" onclick="exportM()">내보내기</b></div>
+ ${L.length?L.map(m=>{const rows=(FLD[m.tech]||[]).map(([k,l])=>[l,getF(m,k)]).concat([['메모',m.memo]]).filter(r=>r[1]);return `<div class="card" style="border-left:5px solid ${TCOL[m.tech]||'#9AA0B8'}"><div class="row" style="justify-content:space-between"><b style="font-size:16px">${esc(m.name)}</b><span class="tag" style="background:${TCOL[m.tech]||'#9AA0B8'};color:#fff">${esc(m.tech)}</span></div>
+ <div class="note">${esc(m.sub||'')}${m.src?' · 원문 '+esc(m.src):''}</div>
+ <table class="kv" style="margin-top:6px">${rows.map(([a,b])=>`<tr><th>${a}</th><td>${esc(b)}</td></tr>`).join('')}</table>
+ <div class="row" style="margin-top:8px"><button class="btn s" onclick="editM('${m.id}')">수정</button><button class="btn s" style="color:var(--coral);border-color:var(--coral)" onclick="delM('${m.id}')">삭제</button><span class="note" style="align-self:center">수정 ${esc(m.upd)}</span></div></div>`}).join(''):`<div class="card" style="text-align:center;border:1.5px dashed #B8BED6"><b style="color:var(--navy)">${all.length?'이 기법으로 저장한 메소드가 없어요':'아직 저장한 메소드가 없어요'}</b><div class="note">시험법 카드의 "내 메소드로 복사"를 누르면<br>기법에 맞는 항목이 채워진 채로 여기에 쌓여요.</div><a class="btn p s" href="#card-gliclazide" style="margin-top:10px">글리클라지드 카드 보기</a></div>`}`
+}
+function techPick(){return `<a class="back" href="javascript:void(0)" onclick="editing=null;route()">‹ 목록</a><h1>어떤 장비의 메소드인가요?</h1><p class="sub">기법을 고르면 그 장비에 맞는 입력 항목이 나와요.</p>
+ <div class="tiles">${TECH.map(t=>`<a class="tile" href="javascript:void(0)" onclick="editing={id:null,data:{tech:'${t}',f:{},memo:''}};route()"><span class="ti" style="background:${TCOL[t]};font-weight:700;font-size:13px">${t.slice(0,4)}</span><b>${t}</b><small>${TDESC[t]}</small></a>`).join('')}</div>`}
+function readForm(){const g=i=>{const e=document.getElementById(i);return e?e.value.trim():undefined};const d=editing.data;
+ const nm=g('m_name');if(nm!==undefined)d.name=nm;const sb=g('m_sub');if(sb!==undefined)d.sub=sb;const mm=g('m_memo');if(mm!==undefined)d.memo=mm;
+ d.f=d.f||{};(FLD[d.tech]||[]).forEach(([k])=>{const v=g('f_'+k);if(v!==undefined)d.f[k]=v})}
+function setTech(t){readForm();editing.data.tech=t;route()}
+function methodForm(){const d=editing.data;d.f=d.f||{};
+ return `<a class="back" href="javascript:void(0)" onclick="editing=null;route()">‹ 목록</a><h1>${editing.id?'메소드 수정':'새 메소드'}</h1>
+ <div class="chips">${TECH.map(t=>`<span class="chip ${d.tech===t?'on':''}" onclick="setTech('${t}')">${t}</span>`).join('')}</div>
+ <div class="card" style="border-top:4px solid ${TCOL[d.tech]}"><span class="tag" style="background:${TCOL[d.tech]};color:#fff">${d.tech} · ${TDESC[d.tech]}</span>
+ <label>메소드 이름</label><input type="text" id="m_name" value="${esc(d.name||'')}" placeholder="예: 글리클라지드 순도 (내 조건)">
+ <label>성분</label><input type="text" id="m_sub" value="${esc(d.sub||'')}">
+ ${(FLD[d.tech]||[]).map(([k,l,ph])=>`<label>${l}</label><input type="text" id="f_${k}" value="${esc(getF(d,k))}" placeholder="${esc(ph)}">`).join('')}
+ <label>메모</label><textarea id="m_memo" rows="3">${esc(d.memo||'')}</textarea>
+ ${d.src?`<p class="note">원문 연결: ${esc(d.src)}</p>`:''}
+ <div class="row" style="margin-top:12px"><button class="btn p" onclick="saveM()">저장</button><button class="btn" onclick="editing=null;route()">취소</button></div></div>`}
+function now(){const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`}
+function saveM(){readForm();const d=editing.data;if(!d.name){document.getElementById('m_name').focus();return}
+ const o=Object.assign({},d,{upd:now()});
+ let L=methods().slice();if(editing.id){L=L.map(m=>m.id===editing.id?Object.assign(o,{id:editing.id}):m)}else{o.id='m'+Date.now();L.unshift(o)}
+ store.set('pnb_methods',L);editing=null;route()}
+function editM(id){const m=methods().find(x=>x.id===id);const c=Object.assign({},m);c.f=Object.assign({},m.f||{});(FLD[c.tech]||[]).forEach(([k])=>{if(c.f[k]===undefined&&m[k])c.f[k]=m[k]});editing={id,data:c};route()}
+function delM(id){store.set('pnb_methods',methods().filter(m=>m.id!==id));route()}
+function exportM(){textModal('내 메소드 내보내기',JSON.stringify(methods(),null,1),'복사해서 메모장·메일에 붙여 두면 백업이 돼요. (정식 앱에서는 파일로 저장)')}
+
+/* ---------- 계산기 ---------- */
+function toCalc(id){calcTab='std';location.hash='calc';setTimeout(()=>{const s=document.getElementById('c_sub');if(s){s.value=id;stdPick()}},0)}
+const seg2=a=>`<div class="seg"><a href="#calc" class="${a==='c'?'on':''}">계산기</a><a href="#assay" class="${a==='a'?'on':''}">정량</a><a href="#methods" class="${a==='m'?'on':''}">내 메소드</a><a href="#trouble" class="${a==='t'?'on':''}">트러블슈팅</a></div>`;
+
+const TS=[
+{cat:'압력 이상',c:'#C24A35',items:[
+ {sym:'압력이 높다 / 계속 올라간다',tip:'먼저 칼럼을 떼고 압력을 봐요. 정상으로 내려가면 칼럼 쪽, 그대로면 칼럼 앞쪽 라인 문제예요.',cs:[['칼럼·가드칼럼 입구 막힘','가드칼럼 교체, 칼럼 역방향 세척(제조사가 허용하는 경우만), 시료 여과 확인'],['인라인 필터·튜빙·주입기 막힘','구간별로 하나씩 분리해 압력 확인 후 해당 부품 교체'],['버퍼 석출 (유기용매 농도가 갑자기 높아짐)','칼럼 연결을 떼고 물(버퍼 없이)로 충분히 세척, 이동상 조성·혼합 순서 확인'],['유량 설정 과다 / 이동상 점도 높음 / 칼럼 온도 낮음','유량·조성·칼럼 온도 설정값 확인']]},
+ {sym:'압력이 낮다 / 0에 가깝다',tip:'이동상 잔량과 누수부터 확인해요.',cs:[['이동상 고갈','이동상 보충'],['누수 (피팅 느슨함, 씰 마모)','피팅 재조임·교체, 누수 흔적 확인, 펌프 씰 교체'],['펌프 헤드에 기포 / 체크밸브 불량','프라이밍(퍼지), 이동상 탈기, 체크밸브 세척 또는 교체']]},
+ {sym:'압력이 심하게 흔들린다 (맥동)',tip:'베이스라인에 주기적 파동이 같이 보이는 경우가 많아요.',cs:[['기포 혼입 / 탈기 불량','이동상 탈기, 탈기기 작동 확인, 퍼지'],['체크밸브·피스톤 씰 열화','체크밸브 세척·교체, 씰 교체'],['믹서·혼합 불량 (그래디언트)','혼합기 점검, 용매 라인 기포 확인']]}]},
+{cat:'피크 모양',c:'#E3BC4B',items:[
+ {sym:'테일링 (꼬리 끌림)',tip:'전체 피크가 다 그런지, 특정 피크만(특히 염기성 화합물) 그런지 구분하세요.',cs:[['잔류 실라놀과의 상호작용 (염기성 화합물)','pH 조정, 버퍼 농도 상승, 방법에 허용된 범위의 첨가제, end-capped 칼럼 사용'],['칼럼 열화 / 입구 void','가드칼럼 교체 → 칼럼 교체'],['주입 과다 (과부하)','주입량·농도 줄여 재확인'],['연결부 사체적(dead volume)','피팅·튜빙 길이와 연결 상태 점검']]},
+ {sym:'프론팅 (앞 쏠림)',tip:'농도를 낮춰 주입했을 때 사라지면 과부하예요.',cs:[['칼럼 과부하','주입량 또는 농도 감소'],['시료 용매가 이동상보다 강함','시료를 이동상 또는 더 약한 용매에 녹여 재시험'],['칼럼 충전층 손상(channeling)','칼럼 교체']]},
+ {sym:'피크 갈라짐 / 쌍봉',tip:'모든 피크가 갈라지면 칼럼 입구, 한두 개만이면 시료·분리 문제 가능성이 커요.',cs:[['칼럼 입구 막힘 또는 void','가드칼럼·칼럼 점검, 교체'],['시료 용매가 이동상보다 강함','시료 용매 조성 조정, 주입량 감소'],['주입기 불량 (니들·로터 씰)','주입기 점검']]},
+ {sym:'피크가 넓다 / 분리도 저하',tip:'이론단수(SST)를 같이 계산해 보세요. 계산기 탭에 있어요.',cs:[['칼럼 열화','표준액으로 이론단수 확인 후 교체'],['사체적 / 검출기 time constant 과대','연결 튜빙 내경·길이, 검출기 응답 설정 확인'],['유량이 너무 낮음 / 조성 변화','이동상 조제 재확인, 유량 확인']]}]},
+{cat:'베이스라인',c:'#2F7F70',items:[
+ {sym:'드리프트 (한쪽으로 계속 흐름)',tip:'그래디언트에서는 용매 흡광 차이로 어느 정도 정상일 수 있어요.',cs:[['칼럼·검출기 온도 변동','칼럼 오븐 사용, 실내 온도·통풍 점검'],['칼럼 평형 부족','평형 시간을 늘림 (이동상 10~20 칼럼 부피 이상이 흔한 기준)'],['오염 물질이 서서히 용출','칼럼 세척, 이동상 새로 조제'],['검출기 램프 노화','램프 사용 시간 확인, 교체']]},
+ {sym:'노이즈가 크다 / 지저분하다',tip:'유량을 끊고 노이즈가 남으면 검출기, 사라지면 유로 쪽이에요.',cs:[['기포 / 탈기 부족','탈기, 퍼지, 이동상 라인 점검'],['검출기 셀 오염 또는 램프 노화','셀 세척, 램프 교체'],['이동상 불순 (시약 등급, 오염)','HPLC급 용매·시약으로 새로 조제'],['펌프 맥동 / 접지·전기 노이즈','펌프 상태 점검, 전원·접지 점검']]},
+ {sym:'주기적인 파동',tip:'파동 주기가 펌프 스트로크와 맞는지 확인해 보세요.',cs:[['펌프 체크밸브·씰 이상','체크밸브·씰 교체'],['혼합기 문제 (그래디언트)','혼합기 점검'],['실내 온도 주기 변동 (에어컨)','칼럼 오븐·검출기 온도 안정화']]},
+ {sym:'고스트 피크 / 이상 피크',tip:'시료 없이 블랭크를 주입해서 나오는지 확인하는 게 첫 단계예요.',cs:[['이동상·용매 오염 (그래디언트에서 특히)','새 이동상 조제, 고순도 용매 사용'],['이전 주입의 잔류 (carryover)','니들 세척 용매·세척 횟수 증가, 블랭크 반복 주입'],['시료 전처리·바이알·캡 오염','블랭크 전처리 재현, 바이알·캡 교체']]}]},
+{cat:'머무름 시간',c:'#1B2A6B',items:[
+ {sym:'한 방향으로 점점 변한다',tip:'시간순으로 그려서 보면 평형 문제인지 열화인지 구분돼요.',cs:[['칼럼 평형 부족','평형 시간 연장 후 재시험'],['이동상 증발·조성 변화 (유기용매 휘발)','이동상 새로 조제, 용기 뚜껑 확인'],['칼럼 온도 변화','칼럼 오븐 설정 확인'],['칼럼 열화 (고정상 손실)','표준액으로 성능 확인, 교체']]},
+ {sym:'들쭉날쭉하다 (불규칙)',tip:'비상 표시(void) 피크의 시간도 같이 흔들리는지 보세요. 같이 흔들리면 유량 문제예요.',cs:[['유량 불안정 (기포, 체크밸브, 누수)','퍼지, 체크밸브·누수 점검, 유량 실측'],['혼합 불량','믹서 점검, 이동상 미리 섞어 시험'],['버퍼 pH 조제 편차','pH 측정 기준과 순서를 SOP로 고정']]},
+ {sym:'모든 피크가 같은 비율로 이동 / 일부 피크만 이동',tip:'전체가 같이 움직이면 유량·온도, 일부만이면 선택성(pH·조성·칼럼) 문제예요.',cs:[['전체 이동: 유량·온도 문제','유량 실측, 온도 점검'],['일부만 이동: pH·유기용매 비율 변화','이동상 조제 오차 확인, 칼럼 로트 차이 확인']]}]},
+{cat:'감도·면적',c:'#8A8FB0',items:[
+ {sym:'면적 재현성이 나쁘다',tip:'같은 바이알을 반복 주입해서 시료 문제인지 장비 문제인지 나누세요.',cs:[['주입기 기포 / 시료 루프 누수 / 바이알 시료량 부족','니들 높이·시료량 확인, 주입기 퍼지, 씰 점검'],['시료 침전 / 불안정','시료 용해·보관 조건, 전처리 후 방치 시간 확인'],['적분 설정 부적절','적분 파라미터·기준선 설정 확인']]},
+ {sym:'감도가 떨어졌다',tip:'표준액으로 이전 데이터와 비교하면 가장 빨라요.',cs:[['검출기 램프 노화 / 셀 오염','램프 시간 확인, 셀 세척'],['검출 파장이 최적이 아님','스펙트럼에서 흡수극대 파장 확인'],['시료 분해 / 주입량 감소','신선한 표준액 조제, 주입량 확인'],['칼럼 열화','이론단수·피크 모양 같이 확인']]}]}
+];
+let trQ='';
+function troubleView(){
+ const k=trQ.trim().toLowerCase();
+ const hit=(it,cat)=>!k||(cat+it.sym+it.tip+it.cs.map(c=>c.join(' ')).join(' ')).toLowerCase().includes(k);
+ let n=0;
+ const body=TS.map(c=>{const L=c.items.filter(it=>hit(it,c.cat));n+=L.length;if(!L.length)return '';
+  return `<h2 style="margin:16px 0 8px;display:flex;align-items:center;gap:8px"><span style="width:10px;height:20px;border-radius:5px;background:${c.c}"></span>${c.cat}</h2>`+L.map(it=>`<details class="tsd" ${k?'open':''}><summary>${it.sym}</summary><div class="tip">확인 팁 · ${it.tip}</div>${it.cs.map(([a,b])=>`<div class="cause"><div class="ca">원인 · ${a}</div><div class="cb">조치 · ${b}</div></div>`).join('')}</details>`).join('')}).join('');
+ return `${seg2('t')}<h1>HPLC 트러블슈팅</h1><p class="sub">증상을 누르면 원인과 조치가 나와요.</p>
+ <div class="search" style="margin-bottom:6px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B6385" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="tq" type="text" value="${esc(trQ)}" placeholder="증상 검색 (예: 테일링, 압력, 드리프트)" oninput="trQ=this.value;trRender()" autocomplete="off"></div>
+ <div id="trb">${body||'<div class="card note">일치하는 증상이 없어요.</div>'}</div>
+ <p class="note" style="margin-top:14px">일반적인 HPLC 실무 참고 내용이에요. 약전 원문이 아니며, 장비·칼럼·시험법에 따라 다를 수 있어요. 제조사 매뉴얼과 각자의 SOP가 우선이에요. 한 번에 한 가지만 바꾸고, 바꿀 때마다 표준액으로 확인하세요.</p>`
+}
+function trRender(){const v=document.getElementById('trb');if(!v)return;const keep=document.getElementById('tq');const pos=keep.selectionStart;const h=troubleView();const d=document.createElement('div');d.innerHTML=h;v.innerHTML=d.querySelector('#trb').innerHTML}
+
+/* ---------- 정량 계산기 (희석 단계 추가/삭제) ---------- */
+const PRE={
+ glucosamine:{label:'결정글루코사민황산염',mode:'cmp',ws:250,ps:100,ss:[{b:250},{a:10,b:250}],wt:300,loss:0,ts:[{b:250},{a:10,b:250}],at:'',as:'',un:'흡광도'},
+ glycyrrhizinate:{label:'글리시리진산이칼륨',mode:'cmp',ws:20,ps:100,ss:[{b:200},{a:10,b:50}],wt:100,loss:0,ts:[{b:500},{a:10,b:50}],at:'',as:'',un:'흡광도',warn:'원문 계산식이 그림이라 확인하지 못했어요. 이 계산기는 일반 비교법(AT/AS)이며, 원문 식과 대조가 필요해요.'},
+ gliclazide:{label:'글리클라지드 (적정)',mode:'tit',wt:300,loss:0,v:'',vb:'',f:1,e:32.34},
+ manual:{label:'직접 입력',mode:'cmp',ws:'',ps:100,ss:[{b:''}],wt:'',loss:0,ts:[{b:''}],at:'',as:'',un:'면적/흡광도'}
+};
+let AS=JSON.parse(JSON.stringify(PRE.glucosamine));AS.pre='glucosamine';
+function asyPick(k){const m=AS.mode;AS=JSON.parse(JSON.stringify(PRE[k]));AS.pre=k;if(k==='manual')AS.mode=m==='tit'?'tit':'cmp';route()}
+function toAssay(id){asyPick(PRE[id]?id:'manual');location.hash='assay'}
+function asyMode(m){AS.mode=m;if(AS.pre!=='manual'&&PRE[AS.pre].mode!==m){const k='manual';AS=JSON.parse(JSON.stringify(PRE[k]));AS.pre=k;AS.mode=m;if(m==='tit'){AS.f=1;AS.e='';AS.v='';AS.vb='';AS.wt=''}}route()}
+const sv=(side,i,k,v)=>{AS[side][i][k]=v;asyCalc()};
+const sset=(k,v)=>{AS[k]=v;asyCalc()};
+function stepAdd(side){AS[side].push({a:'',b:''});route()}
+function stepDel(side,i){AS[side].splice(i,1);if(!AS[side].length)AS[side].push({b:''});route()}
+function Ffac(st){let F=null;for(let i=0;i<st.length;i++){const a=parseFloat(st[i].a),b=parseFloat(st[i].b);if(!(b>0))return NaN;if(i===0){F=b}else{if(!(a>0))return NaN;F*=b/a}}return F}
+function sameSteps(side){if(AS.pre==='manual')return true;const o=PRE[AS.pre][side],c=AS[side];if(o.length!==c.length)return false;return o.every((x,i)=>String(x.a||'')===String(c[i].a||'')&&String(x.b)===String(c[i].b))}
+function stepsHtml(side){return AS[side].map((x,i)=>i===0?
+ `<div class="stp"><span class="sn">1</span><span>달아서 녹여 최종</span><input type="number" step="any" value="${x.b}" oninput="sv('${side}',0,'b',this.value)"><span>mL</span></div>`:
+ `<div class="stp"><span class="sn">${i+1}</span><input type="number" step="any" value="${x.a}" oninput="sv('${side}',${i},'a',this.value)"><span>mL 취해 최종</span><input type="number" step="any" value="${x.b}" oninput="sv('${side}',${i},'b',this.value)"><span>mL</span><button class="x" onclick="stepDel('${side}',${i})">✕</button></div>`).join('')}
+function sideBox(side,title,wl,wk,pk){return `<div class="card"><h2>${title}</h2>
+ <div class="g2"><div><label>${wl} (mg)</label><input type="number" step="any" id="in_${wk}" value="${AS[wk]}" oninput="sset('${wk}',this.value)"></div>${pk?`<div><label>순도 (%)</label><input type="number" step="any" value="${AS[pk]}" oninput="sset('${pk}',this.value)"></div>`:`<div><label>건조감량·수분 (%)</label><input type="number" step="any" value="${AS.loss}" oninput="sset('loss',this.value)"></div>`}</div>
+ <label>희석 단계 <span id="df_${side}"></span></label>${stepsHtml(side)}
+ <div class="row" style="align-items:center;justify-content:space-between"><button class="btn s" onclick="stepAdd('${side}')">+ 희석 단계</button><span class="note">총 희석 부피 <b id="F_${side}" style="color:var(--ink);font-size:15px"></b> mL</span></div></div>`}
+function assayView(){
+ const P=Object.keys(PRE).map(k=>`<span class="chip ${AS.pre===k?'on':''}" onclick="asyPick('${k}')">${PRE[k].label}</span>`).join('');
+ let body;
+ if(AS.mode==='cmp')body=`${AS.pre!=='manual'&&PRE[AS.pre].warn?`<div class="ok" style="background:var(--goldT);border-color:var(--gold);color:#5A4400">${PRE[AS.pre].warn}</div>`:''}
+ ${sideBox('ss','표준액','표준품 칭량','ws','ps')}${sideBox('ts','검액','검체 칭량','wt',null)}
+ <div class="card"><h2>측정값</h2><div class="g2"><div><label>검액 AT (${AS.un})</label><input type="number" step="any" value="${AS.at}" oninput="sset('at',this.value)"></div><div><label>표준액 AS (${AS.un})</label><input type="number" step="any" value="${AS.as}" oninput="sset('as',this.value)"></div></div></div>`;
+ else body=`<div class="card"><h2>적정</h2><div class="g2"><div><label>검체 칭량 (mg)</label><input type="number" step="any" value="${AS.wt}" oninput="sset('wt',this.value)"></div><div><label>건조감량·수분 (%)</label><input type="number" step="any" value="${AS.loss}" oninput="sset('loss',this.value)"></div><div><label>적정액 소비량 (mL)</label><input type="number" step="any" value="${AS.v}" oninput="sset('v',this.value)"></div><div><label>공시험 (mL)</label><input type="number" step="any" value="${AS.vb}" oninput="sset('vb',this.value)"></div><div><label>적정액 factor (f)</label><input type="number" step="any" value="${AS.f}" oninput="sset('f',this.value)"></div><div><label>1 mL = (mg)</label><input type="number" step="any" value="${AS.e}" oninput="sset('e',this.value)"></div></div></div>`;
+ return `${seg2('a')}<h1>정량 계산</h1><p class="sub">희석 단계를 추가·삭제하며 함량을 계산해요.</p>
+ <div class="chips">${P}</div>
+ <div class="seg" style="margin-top:4px"><a href="javascript:void(0)" class="${AS.mode==='cmp'?'on':''}" onclick="asyMode('cmp')">비교법 (AT/AS)</a><a href="javascript:void(0)" class="${AS.mode==='tit'?'on':''}" onclick="asyMode('tit')">적정법</a></div>
+ ${body}<div class="out" id="asyout"></div>
+ <div class="row" style="margin-top:10px"><button class="btn" onclick="asyReport()">계산 내용 복사</button></div>
+ <p class="note" style="margin-top:10px">시연용 예시 입력이에요. 실제 판정은 약전 원문의 계산식과 SOP 기준이에요. 단위·환산은 원문과 다를 수 있으니 대조하세요.</p>`}
+function asyVals(){const n=x=>parseFloat(x);
+ if(AS.mode==='tit'){const amt=(n(AS.v)-(n(AS.vb)||0))*n(AS.f)*n(AS.e),base=n(AS.wt)*(1-(n(AS.loss)||0)/100);return{tit:true,amt,pct:amt/base*100}}
+ const Fs=Ffac(AS.ss),Ft=Ffac(AS.ts),cs=n(AS.ws)*(n(AS.ps)/100)/Fs,base=n(AS.wt)*(1-(n(AS.loss)||0)/100),ct=base/Ft,meas=n(AS.at)/n(AS.as)*cs;
+ return{Fs,Ft,cs,ct,meas,pct:meas/ct*100}}
+function asyCalc(){const o=document.getElementById('asyout');if(!o)return;const v=asyVals();
+ ['ss','ts'].forEach(sd=>{const f=document.getElementById('F_'+sd);if(f){const F=Ffac(AS[sd]);f.textContent=isFinite(F)?fmt(F):'—'}const d=document.getElementById('df_'+sd);if(d)d.innerHTML=sameSteps(sd)?'':'<span class="tag c">원문과 다름</span>'});
+ if(v.tit){o.innerHTML=isFinite(v.pct)?`<div>함량</div><div class="big">${fmt(v.pct,5)} %</div><div class="note">검체 중 ${fmt(v.amt)} mg · 식: (소비량 − 공시험) × f × 환산계수 ÷ 검체(건조물 환산) × 100</div>`:'<div class="note">값을 입력하면 결과가 나와요.</div>';return}
+ o.innerHTML=isFinite(v.pct)?`<div>함량</div><div class="big">${fmt(v.pct,5)} %</div><table class="kv" style="margin-top:6px"><tr><th>표준액 농도</th><td>${fmt(v.cs)} mg/mL</td></tr><tr><th>검액 농도(100 % 가정)</th><td>${fmt(v.ct)} mg/mL</td></tr><tr><th>검액 측정 농도</th><td>${fmt(v.meas)} mg/mL</td></tr></table><div class="note" style="margin-top:6px">식: (AT/AS) × 표준 농도 ÷ 검액 이론 농도 × 100 · 농도 = 칭량 ÷ 총 희석 부피</div>`:'<div class="note">칭량, 희석, 측정값을 입력하면 결과가 나와요.</div>'}
+function asyReport(){const v=asyVals();const st=a=>a.map((x,i)=>i?`${x.a} mL → ${x.b} mL`:`${x.b} mL`).join(' → ');
+ const t=AS.mode==='tit'?`[정량 계산 · 적정] ${PRE[AS.pre].label}\n검체 ${AS.wt} mg, 건조감량 ${AS.loss} %\n소비 ${AS.v} mL, 공시험 ${AS.vb} mL, f=${AS.f}, 1 mL=${AS.e} mg\n함량 ${fmt(v.pct,5)} %`:`[정량 계산 · 비교법] ${PRE[AS.pre].label}\n표준품 ${AS.ws} mg (순도 ${AS.ps} %), 희석 ${st(AS.ss)}\n검체 ${AS.wt} mg (보정 ${AS.loss} %), 희석 ${st(AS.ts)}\nAT=${AS.at}, AS=${AS.as}\n함량 ${fmt(v.pct,5)} %`;
+ textModal('계산 내용',t,'복사해서 노트나 보고서에 붙여 넣으세요.')}
+
+/* ---------- 희석 (단계식) ---------- */
+let DL={c0:100,u:'μg/mL',steps:[{a:5,b:50}]};
+function dilBody(){
+ return `<div class="g2"><div><label>시작 농도</label><input type="number" step="any" value="${DL.c0}" oninput="DL.c0=this.value;calcRun()"></div><div><label>단위 (표시용)</label><input type="text" value="${esc(DL.u)}" oninput="DL.u=this.value;calcRun()"></div></div>
+ <label>희석 단계 · 앞 단계 결과가 다음 단계의 시작 농도가 돼요</label>
+ ${DL.steps.map((x,i)=>`<div class="stp"><span class="sn">${i+1}</span><input type="number" step="any" value="${x.a}" oninput="DL.steps[${i}].a=this.value;calcRun()"><span>mL 취해 최종</span><input type="number" step="any" value="${x.b}" oninput="DL.steps[${i}].b=this.value;calcRun()"><span>mL</span>${DL.steps.length>1?`<button class="x" onclick="dilDel(${i})">✕</button>`:''}</div><div class="note" id="dl_${i}" style="margin:-2px 0 8px 28px"></div>`).join('')}
+ <button class="btn s" onclick="dilAdd()">+ 희석 단계</button>
+ <div class="out" id="out"></div>`}
+function dilAdd(){DL.steps.push({a:'',b:''});route()}
+function dilDel(i){DL.steps.splice(i,1);if(!DL.steps.length)DL.steps.push({a:'',b:''});route()}
+function dilOut(){let c=parseFloat(DL.c0),tot=1,ok=isFinite(c);const u=esc(DL.u);
+ DL.steps.forEach((x,i)=>{const a=parseFloat(x.a),b=parseFloat(x.b),el=document.getElementById('dl_'+i);if(a>0&&b>0&&ok){c=c*a/b;tot*=b/a;if(el)el.textContent='→ '+fmt(c)+' '+DL.u+' (×1/'+fmt(b/a)+')'}else{ok=false;if(el)el.textContent=''}});
+ if(!ok)return '<div class="note">시작 농도와 각 단계의 취한 양·최종 부피를 입력하세요.</div>';
+ return `<div>최종 농도</div><div class="big">${fmt(c)} ${u}</div><div class="note">총 희석배수 ${fmt(tot)} 배 · 단계마다 C × (취한 양 ÷ 최종 부피)</div>`}
+function calcView(){
+ const T=[['dil','희석'],['std','표준용액 조제'],['conv','단위 변환'],['cal','검량선'],['sst','SST']];
+ const n=(id,l,v,u)=>`<div><label>${l}${u?' ('+u+')':''}</label><input type="number" step="any" id="${id}" value="${v}" oninput="calcRun()"></div>`;
+ let b='';
+ if(calcTab==='dil')b=dilBody();
+ if(calcTab==='std')b=`<label>성분 (약전에서 선택 → 분자량 자동)</label><select id="c_sub" onchange="stdPick()"><option value="">직접 입력</option>${ITEMS.map(i=>`<option value="${i.id}" ${i.id==='glucosamine'?'selected':''}>${i.ko}</option>`).join('')}</select><div class="g2">${n('s_w','칭량값',25.0,'mg')}${n('s_p','순도',99.5,'%')}${n('s_m','수분',0.0,'%')}${n('s_v','최종 부피',50,'mL')}</div>${n('s_mw','분자량',456.42,'g/mol')}<div class="out" id="out"></div>`;
+ if(calcTab==='conv')b=`<div class="g2">${n('u_v','값',1,'')}<div><label>단위</label><select id="u_u" onchange="calcRun()"><option value="1">mg/mL</option><option value="0.001">μg/mL</option><option value="0.001">ppm (희석 수용액, μg/mL로 가정)</option><option value="10">% (w/v)</option><option value="mM">mM</option><option value="uM">μM</option></select></div></div>${n('u_mw','분자량 (mM·μM 변환용)',323.41,'g/mol')}<div class="out" id="out"></div>`;
+ if(calcTab==='cal')b=`<label>농도, 면적 (한 줄에 하나 · 예시 값)</label><textarea id="k_d" rows="6" oninput="calcRun()">0.5,12034\n1.0,24410\n2.0,48790\n4.0,97620\n8.0,195100</textarea>${n('k_a','시료 면적',60000,'')}<div class="out" id="out"></div>`;
+ if(calcTab==='sst')b=`<div class="g2">${n('t_r','유지시간 tR',6.2,'분')}${n('t_w','반치폭 W½',0.15,'분')}</div><div class="g2">${n('r_t1','t1',5.1,'분')}${n('r_t2','t2',6.2,'분')}${n('r_w1','w1 (기저선 폭)',0.30,'분')}${n('r_w2','w2 (기저선 폭)',0.34,'분')}</div><div class="g2">${n('f_w','W0.05',0.21,'분')}${n('f_f','f',0.10,'분')}</div><label>반복 주입 면적 (한 줄에 하나 · 예시 값)</label><textarea id="x_a" rows="4" oninput="calcRun()">100210\n100540\n99870\n100120\n100390\n99950</textarea><div class="out" id="out"></div>`;
+ return `${seg2('c')}<h1>계산기</h1><p class="sub">입력하면 바로 계산돼요. 식을 함께 보여줘서 학습에도 써요.</p><div class="tabs">${T.map(([k,t])=>`<span class="tab ${calcTab===k?'on':''}" onclick="calcTab='${k}';route()">${t}</span>`).join('')}</div><div class="card">${b}</div><p class="note">계산 예시 값은 임의의 숫자예요. 실제 시험에는 쓰지 마세요.</p>`
+}
+function stdPick(){const s=document.getElementById('c_sub').value;if(s)document.getElementById('s_mw').value=byId(s).mw;calcRun()}
+function calcRun(){const o=document.getElementById('out');if(!o)return;let h='';
+ if(calcTab==='dil'){h=dilOut()}
+ if(calcTab==='std'){const W=num('s_w'),P=num('s_p'),M=num('s_m'),V=num('s_v'),MW=num('s_mw');const c=W*(P/100)*(1-M/100)/V;
+  h=`<div>조제 농도</div><div class="big">${fmt(c)} mg/mL</div><div>= ${fmt(c*1000)} μg/mL${MW>0?` = ${fmt(c/MW*1000)} mM`:''}</div><div class="note" style="margin-top:8px">식 · C = W × 순도 × (1 − 수분) ÷ V</div>`}
+ if(calcTab==='conv'){const v=num('u_v'),mw=num('u_mw'),s=document.getElementById('u_u').value;let base;
+  if(s==='mM')base=v*mw/1000;else if(s==='uM')base=v*mw/1e6;else base=v*parseFloat(s);
+  h=`<table class="kv"><tr><th>mg/mL</th><td>${fmt(base)}</td></tr><tr><th>μg/mL (= ppm)</th><td>${fmt(base*1000)}</td></tr><tr><th>% (w/v)</th><td>${fmt(base/10)}</td></tr><tr><th>mM</th><td>${mw>0?fmt(base/mw*1000):'—'}</td></tr><tr><th>μM</th><td>${mw>0?fmt(base/mw*1e6):'—'}</td></tr></table>`}
+ if(calcTab==='cal'){const pts=document.getElementById('k_d').value.split(/\n/).map(l=>l.split(',').map(parseFloat)).filter(p=>p.length>=2&&isFinite(p[0])&&isFinite(p[1]));
+  if(pts.length<2){o.innerHTML='<div class="err">점이 2개 이상 필요해요.</div>';return}
+  const n=pts.length,sx=pts.reduce((a,p)=>a+p[0],0),sy=pts.reduce((a,p)=>a+p[1],0),sxx=pts.reduce((a,p)=>a+p[0]*p[0],0),sxy=pts.reduce((a,p)=>a+p[0]*p[1],0),syy=pts.reduce((a,p)=>a+p[1]*p[1],0);
+  const sl=(n*sxy-sx*sy)/(n*sxx-sx*sx),ic=(sy-sl*sx)/n,r2=Math.pow(n*sxy-sx*sy,2)/((n*sxx-sx*sx)*(n*syy-sy*sy));const a=num('k_a');
+  const W=240,H=120,xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const X=x=>10+(x-x0)/(x1-x0||1)*(W-20),Y=y=>H-10-(y-y0)/(y1-y0||1)*(H-20);
+  h=`<div>y = ${fmt(sl)} x ${ic<0?'−':'+'} ${fmt(Math.abs(ic))}</div><div class="big">R² = ${fmt(r2,5)}</div><div>시료 농도 = (면적 − 절편) ÷ 기울기 = <b>${fmt((a-ic)/sl)}</b></div><svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:320px;margin-top:8px;background:#fff;border-radius:10px"><line x1="${X(x0)}" y1="${Y(sl*x0+ic)}" x2="${X(x1)}" y2="${Y(sl*x1+ic)}" stroke="#2F7F70" stroke-width="2"/>${pts.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4" fill="#1B2A6B"/>`).join('')}</svg>`}
+ if(calcTab==='sst'){const N=5.54*Math.pow(num('t_r')/num('t_w'),2),Rs=2*(num('r_t2')-num('r_t1'))/(num('r_w1')+num('r_w2')),T=num('f_w')/(2*num('f_f'));
+  const A=document.getElementById('x_a').value.split(/\n/).map(parseFloat).filter(isFinite),m=A.reduce((a,b)=>a+b,0)/A.length,sd=Math.sqrt(A.reduce((a,b)=>a+(b-m)*(b-m),0)/(A.length-1));
+  h=`<table class="kv"><tr><th>이론단수 N</th><td>${fmt(N,4)} <span class="note">5.54 × (tR ÷ W½)²</span></td></tr><tr><th>분리도 Rs</th><td>${fmt(Rs)} <span class="note">2(t2 − t1) ÷ (w1 + w2)</span></td></tr><tr><th>꼬리끌림 T</th><td>${fmt(T)} <span class="note">W0.05 ÷ 2f</span></td></tr><tr><th>RSD (n=${A.length})</th><td>${fmt(sd/m*100)} % <span class="note">SD ÷ 평균 × 100</span></td></tr></table>`}
+ o.innerHTML=h}
+
+/* ---------- 교육 신청 ---------- */
+function applyView(){
+ const seg=`<div class="tabs"><span class="tab ${applyTab==='form'?'on':''}" onclick="applyTab='form';route()">신청하기</span><span class="tab ${applyTab==='mine'?'on':''}" onclick="applyTab='mine';route()">내 신청 (${apps().length})</span></div>`;
+ if(applyTab==='mine')return `<h1>교육 신청</h1><p class="sub">${COURSE}</p>${seg}${mineView()}`;
+ const cl=closed();
+ return `<h1>교육 신청</h1><p class="sub">${COURSE}</p>${seg}
+ <div id="msg"></div>
+ <h2>1. 희망 차수</h2>
+ ${SESS.map(s=>{const left=s.cap-cnt(s.id),off=cl[s.id]||left<=0;return `<div class="sess ${selSess===s.id?'on':''} ${off?'off':''}" onclick="${off?'':`selSess=${s.id};route()`}"><div style="flex:1"><b>${s.label}</b> · ${s.date}<div class="note">${s.time} · 잔여 ${Math.max(left,0)} / ${s.cap}명</div></div>${off?'<span class="tag c">마감</span>':selSess===s.id?'<span class="tag n">선택됨</span>':'<span class="tag">접수 중</span>'}</div>`}).join('')}
+ <h2 style="margin-top:14px">2. 신청 정보</h2>
+ <div class="card"><label>이름</label><input type="text" id="a_n" autocomplete="off"><label>연락처</label><input type="tel" id="a_t" placeholder="010-0000-0000" autocomplete="off"><label>학교</label><input type="text" id="a_s" autocomplete="off"><label>비고 (선택)</label><input type="text" id="a_m" autocomplete="off">
+ <h2 style="margin-top:16px">3. 개인정보 수집·이용 동의</h2>
+ <div class="consent"><b>수집 항목</b> 이름, 연락처, 학교, 희망 차수<br><b>이용 목적</b> 교육 신청 접수, 일정 안내, 참석 확인<br><b>보관 기간</b> 교육 종료 후 3개월 (샘플 · 실제 기간은 운영 기준으로 확정)<br><b>동의 거부 권리</b> 동의하지 않을 수 있으며, 이 경우 신청이 제한됩니다.</div>
+ <label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px"><input type="checkbox" id="a_c" style="width:20px;height:20px"> 위 내용에 동의합니다 (필수)</label>
+ <div id="a_e" class="err"></div>
+ <button class="btn p" style="width:100%;margin-top:12px" onclick="submitApp()">신청하기</button></div>
+ <p class="note">정식 운영에서는 같은 신청 내용이 구글 시트에 한 줄씩 쌓여요. 시연판은 이 브라우저 안에서만 보여줘요.</p><a class="btn s" href="#admin" style="margin-top:6px">대표님 화면 미리보기 ›</a>`
+}
+function submitApp(){const g=i=>document.getElementById(i).value.trim();const e=document.getElementById('a_e');
+ if(!selSess){e.textContent='희망 차수를 선택해 주세요.';return}
+ if(!g('a_n')||!g('a_t')||!g('a_s')){e.textContent='이름, 연락처, 학교를 입력해 주세요.';return}
+ if(!/^[0-9\- ]{9,13}$/.test(g('a_t'))){e.textContent='연락처 형식을 확인해 주세요.';return}
+ if(!document.getElementById('a_c').checked){e.textContent='개인정보 수집·이용에 동의해 주세요.';return}
+ const tl=g('a_t').replace(/\D/g,'');if(apps().some(a=>a.sess===selSess&&a.tel.replace(/\D/g,'')===tl)){e.textContent='이미 같은 연락처로 이 차수에 신청되어 있어요.';return}
+ const L=apps().slice();const id='A-'+String(L.length+1).padStart(3,'0');const s=SESS.find(x=>x.id===selSess);
+ L.push({id,at:now(),sess:selSess,label:s.label+' '+s.date,name:g('a_n'),tel:g('a_t'),school:g('a_s'),memo:g('a_m')});store.set('pnb_apps',L);selSess=null;route();
+ document.getElementById('msg').innerHTML=`<div class="ok"><b>접수됐어요.</b> 접수번호 ${id} · ${esc(s.label)} ${esc(s.date)}<br><span class="note">대표님 화면의 "접수 목록"에서 바로 확인할 수 있어요.</span></div>`}
+function mineView(){const A=apps();if(!A.length)return '<div class="card" style="text-align:center;border:1.5px dashed #B8BED6"><b style="color:var(--navy)">아직 신청 내역이 없어요</b><div class="note">신청하면 여기서 확인하고 취소할 수 있어요.</div></div>';
+ return A.slice().reverse().map(a=>`<div class="card"><div class="row" style="justify-content:space-between"><b>${esc(a.label)}</b><span class="tag">접수 완료</span></div><div class="note">접수번호 ${a.id} · ${a.at}</div><table class="kv" style="margin-top:6px"><tr><th>이름</th><td>${esc(a.name)}</td></tr><tr><th>학교</th><td>${esc(a.school)}</td></tr></table><button class="btn s" style="color:var(--coral);border-color:var(--coral);margin-top:6px" onclick="cancelApp('${a.id}')">신청 취소</button></div>`).join('')}
+function cancelApp(id){store.set('pnb_apps',apps().filter(a=>a.id!==id));route()}
+function maskTel(t){return mask?t.replace(/(\d{3})[- ]?(\d{3,4})[- ]?(\d{4})/,'$1-****-$3'):t}
+function adminView(){
+ const A=apps(),cl=closed();
+ const t1=`<div class="scroll"><table class="sheet"><tr><th>차수</th><th>날짜</th><th>시간</th><th>정원</th><th>접수</th><th>상태</th></tr>${SESS.map(s=>`<tr><td>${s.label}</td><td>${s.date}</td><td>${s.time}</td><td>${s.cap}</td><td>${cnt(s.id)}</td><td><button class="btn s" style="height:28px;font-size:12px" onclick="toggleClose(${s.id})">${cl[s.id]?'마감':'열림'}</button></td></tr>`).join('')}</table></div>`;
+ const t2=`<div class="scroll"><table class="sheet"><tr><th>접수번호</th><th>접수일시</th><th>차수</th><th>이름</th><th>연락처</th><th>학교</th><th>비고</th></tr>${A.length?A.map(a=>`<tr><td>${a.id}</td><td>${a.at}</td><td>${esc(a.label)}</td><td>${esc(a.name)}</td><td>${esc(maskTel(a.tel))}</td><td>${esc(a.school)}</td><td>${esc(a.memo)}</td></tr>`).join(''):'<tr><td colspan="7" style="color:#5B6385">아직 접수가 없어요. "신청하기"에서 하나 넣어 보세요.</td></tr>'}</table></div>`;
+ return `<div class="card" style="background:var(--tealT);border-color:var(--teal)"><b style="color:#1F5F54">대표님이 하는 일 (정식 운영 시 구글 시트)</b><ol style="margin:6px 0 0;padding-left:20px;font-size:14px"><li>"교육 차수" 시트에 한 줄을 추가하면 앱 신청 화면에 새 차수가 열려요.</li><li>마감하려면 상태 칸만 "마감"으로 바꿔요. 앱을 고칠 일은 없어요.</li><li>"접수 목록" 시트에 신청이 한 줄씩 쌓이고, 필터·정렬·통계는 시트로 바로 해요.</li></ol></div>
+ <div class="tabs"><span class="tab ${sheetTab==='sessions'?'on':''}" onclick="sheetTab='sessions';route()">시트 ① 교육 차수</span><span class="tab ${sheetTab==='apps'?'on':''}" onclick="sheetTab='apps';route()">시트 ② 접수 목록 (${A.length})</span></div>
+ ${sheetTab==='sessions'?t1:t2}
+ <div class="row" style="margin-top:10px">${sheetTab==='apps'?`<button class="btn s" onclick="mask=!mask;route()">${mask?'연락처 보이기':'연락처 가리기'}</button><button class="btn s" onclick="csvApps()">CSV 복사</button><button class="btn s" style="color:var(--coral);border-color:var(--coral)" onclick="store.set('pnb_apps',[]);route()">시연 데이터 비우기</button>`:''}</div>
+ <p class="note">시트는 소유권을 대표님 계정 또는 PNB PLUS 공용 계정에 두는 것을 권장해요(인수인계).</p>`
+}
+function toggleClose(id){const c=Object.assign({},closed());c[id]=!c[id];store.set('pnb_closed',c);route()}
+function csvApps(){const q=s=>'"'+String(s).replace(/"/g,'""')+'"';textModal('접수 목록 CSV',['접수번호,접수일시,차수,이름,연락처,학교,비고'].concat(apps().map(a=>[a.id,a.at,a.label,a.name,a.tel,a.school,a.memo].map(q).join(','))).join('\n'),'복사해서 시트나 엑셀에 붙여 넣으면 돼요.')}
+
+/* ---------- 개정 이력 ---------- */
+const NOTICES=[['제2025-18호','2025.3.27'],['제2023-75호','2023.12.13'],['제2023-40호','2023.6.9'],['제2023-2호','2023.1.12'],['제2022-73호','2022.10.12'],['제2022-36호','2022.5.10'],['제2022-10호','2022.2.15'],['제2021-101호','2021.12.2'],['제2021-61호','2021.7.15'],['제2021-18호','2021.3.10'],['제2020-88호','2020.9.17']];
+let upd='';
+function historyView(){
+ return `<h1>개정 이력</h1><p class="sub">이 기기에 설치된 약전 DB 기준</p>
+ <div class="card navy"><div class="bar"><i style="background:#C24A35"></i><i style="background:#E3BC4B"></i><i style="background:#2F7F70"></i></div>
+ <div class="row" style="justify-content:space-between;margin-top:4px"><span class="l">내 기기 DB</span><span class="tag">최신 상태</span></div>
+ <div style="font-size:20px;font-weight:700">현행 약전</div><div class="l">고시 제2026-44호 · 2026.6.29</div>
+ <div class="l" style="margin-top:4px">수록 품목 3개 (시연판)</div>
+ <button class="btn s" style="margin-top:10px;background:transparent;color:#fff;border-color:#C9D0EE" onclick="upd='확인했어요 · 이 시연판은 최신 DB입니다 ('+now()+')';route()">업데이트 확인</button><div class="l" style="margin-top:6px">${esc(upd)}</div></div>
+ <div class="card"><b>시행일</b><div style="font-size:14px">고시 후 3개월이 경과한 날부터 시행합니다. 다만 별표 4의 오매·초과, 별표 5의 생약시험법, 별표 6의 표준생약 확립법 및 한약(생약) 유전자 분석법은 고시한 날부터 시행합니다. <span class="note">(고시 부칙 제1조 · 정확한 일자는 원문 확인)</span></div></div>
+ <h2 style="margin-top:14px">누적 이력 (개정 고시)</h2>
+ <div class="tl"><div class="it cur"><b>현행 약전 · 고시 제2026-44호</b> <span class="tag">적용 중</span><div class="note">2026.6.29 · 전부개정. 보도 기준 주요 변경: PDG 국제조화 반영, 단위용량 제제 질량편차시험법과 좌제 붕해시험법을 분리·신설</div></div>
+ ${NOTICES.map(n=>`<div class="it"><b>개정 고시 ${n[0]}</b><div class="note">${n[1]}</div></div>`).join('')}
+ <div class="it"><b>제12개정 · 고시 제2019-102호</b> <span class="tag n">이전 버전 보관</span><div class="note">2019.11.6 (보도 기준 제12개정)</div></div></div>
+ <p class="note">개정 고시 번호와 일자는 고시 본문의 개정 이력 표를 옮긴 거예요. 품목별 변경 목록은 다음 버전에서 제공합니다.</p>
+ <div class="card" style="margin-top:12px"><b>업데이트 방식 (정식 앱)</b><div style="font-size:14px">앱이 열릴 때 새 개정이 있는지 확인하고, 있으면 새 DB를 받아 검증한 뒤 교체해요. 이전 버전은 되돌릴 수 있게 남겨요. 이 화면에 적용한 날짜가 누적돼요.</div></div>`
+}
+document.getElementById('slogo').innerHTML=lg();
+document.getElementById('top').innerHTML='<a href="#home" class="tb"><span class="mk">'+lg()+'</span><b>PNB <span>PLUS</span></b></a><button class="fsb" onclick="fsModal()" aria-label="글자 크기">가<small>가</small></button>';
+applyFs();
+
+function applyFs(){const v=document.getElementById('view');if(v)v.style.zoom=FS[fsI][1]}
+function fsModal(){modal(`<h2>글자 크기</h2><p class="note">본문 화면의 글자와 간격이 함께 바뀌어요.</p>${FS.map(([n,z],i)=>`<div class="sess ${fsI===i?'on':''}" onclick="setFs(${i})"><div style="flex:1;font-size:${15*z}px"><b>${n}</b> · 가나다 ABC 123</div>${fsI===i?'<span class="tag n">선택됨</span>':''}</div>`).join('')}<button class="btn" style="width:100%" onclick="closeM()">닫기</button>`)}
+function setFs(i){fsI=i;store.set('pnb_fs',i);applyFs();fsModal()}
+function endSplash(){const e=document.getElementById('splash');if(e)e.classList.add('out');setTimeout(()=>{e&&e.remove()},700)}
+(function(){const first=!store.get('pnb_seen',false);if(first){document.getElementById('demo').classList.add('show');store.set('pnb_seen',true)}setTimeout(endSplash,2600)})();
+route();
+</script>
+</body>
+</html>
