@@ -241,6 +241,8 @@ textarea{height:auto;padding:10px 12px;line-height:1.5}
 .rs span{display:inline-block;background:#2F7F70;color:#fff;border-radius:6px;font-size:11.5px;padding:1px 7px;margin-right:8px;vertical-align:1px}
 .top{padding-right:12px}
 .hero{min-height:150px}
+.foot{text-align:center;padding:6px 0 96px;font-size:12px}.foot a{color:#9AA1BD;padding:10px 14px;display:inline-block}
+@media(min-width:900px){.foot{padding-bottom:30px}}
 </style>
 </head>
 <body>
@@ -251,6 +253,7 @@ textarea{height:auto;padding:10px 12px;line-height:1.5}
 <main class="main">
 <div class="demo" id="demo">시연판 · 약전 전 품목은 미검수 자료 · 접수·메소드는 이 브라우저에만 저장돼요 · 실제 이름·연락처·비밀번호는 입력하지 마세요 <b style="cursor:pointer;margin-left:8px" onclick="this.parentNode.classList.remove('show')">확인 ✕</b></div>
 <div class="wrap" id="view"></div>
+<div class="foot" id="foot"><a href="#admin">관리자</a></div>
 </main>
 </div>
 <nav class="nav" id="nav"></nav>
@@ -282,8 +285,8 @@ function brand(){return '<div class="brand"><div class="mk">'+lg()+'</div><div><
 let ITEMS=[];const IDX={};
 const ID_MAP={glucosamine:'glucosamine-sulfate-crystallized',gliclazide:'gliclazide',glycyrrhizinate:'dipotassium-glycyrrhizinate'};
 const nid=id=>ID_MAP[id]||id;
-const APP_VER='0.6.1',DB_DATE='2026-12-15';
-const CHANGES=[['v0.6.1','2026-12-16','공지에서 "가까운 차수" 줄 제거'],['v0.6.0','2026-12-16','대표님 화면에 공지 편집(④)과 할인혜택 ON/OFF·금액 편집(③) 추가, 공지에 수정일 표시, 할인 꺼지면 신청칸·공지 혜택 줄 함께 숨김'],['v0.5.0','2026-12-16','교육 신청에 비밀번호(숫자 4자리) 추가, 연락처+비밀번호 로그인으로 내 신청 확인·차수 변경·취소, 5회 오류 시 10분 잠금, 변경 이력 기록'],['v0.4.1','2026-12-16','교육 신청 상단에 공지 카드 추가, 차수 선택을 드롭다운으로 변경, 교육명을 GTC 교육으로 변경'],['v0.4.0','2026-12-16','교육 신청에 추가 교육(미생물·GMP 이론) 결합 할인 신청칸과 금액 표시 추가 (결제는 앱 밖, 금액은 샘플)'],['v0.3.2','2026-12-16','교육 샘플 차수를 주말 1박 2일 10차수로 변경 (12-19 ~ 2027-02-28, 설 연휴 주말 제외, 차수당 정원 20명)'],['v0.3.1','2026-12-16','교육 샘플 차수를 10차수로 확장 (12-16 ~ 2027-02-17, 매주 수 19:00–21:00)'],['v0.3.0','2026-12-15','LC·GC·TLC 조작조건을 표로 정리, 앱·DB 버전 표시, 검수 현황 표시'],['v0.2.0','2026-12-15','약전 제13개정 의약품각조 2,092품목 연결 (전부 미검수)'],['v0.1.0','2026-12-12','시연판: 3품목, 교육 신청, 계산기, 내 메소드, 트러블슈팅']];
+const APP_VER='0.7.0',DB_DATE='2026-12-15';
+const CHANGES=[['v0.7.0','2026-12-17','관리자 화면을 화면 맨 아래 "관리자" 입구로 옮기고 암호로 열도록 변경(시연용), 신청 비밀번호에 연락처 뒤 4자리 자동 입력과 안내·경고 문구 추가'],['v0.6.1','2026-12-16','공지에서 "가까운 차수" 줄 제거'],['v0.6.0','2026-12-16','대표님 화면에 공지 편집(④)과 할인혜택 ON/OFF·금액 편집(③) 추가, 공지에 수정일 표시, 할인 꺼지면 신청칸·공지 혜택 줄 함께 숨김'],['v0.5.0','2026-12-16','교육 신청에 비밀번호(숫자 4자리) 추가, 연락처+비밀번호 로그인으로 내 신청 확인·차수 변경·취소, 5회 오류 시 10분 잠금, 변경 이력 기록'],['v0.4.1','2026-12-16','교육 신청 상단에 공지 카드 추가, 차수 선택을 드롭다운으로 변경, 교육명을 GTC 교육으로 변경'],['v0.4.0','2026-12-16','교육 신청에 추가 교육(미생물·GMP 이론) 결합 할인 신청칸과 금액 표시 추가 (결제는 앱 밖, 금액은 샘플)'],['v0.3.2','2026-12-16','교육 샘플 차수를 주말 1박 2일 10차수로 변경 (12-19 ~ 2027-02-28, 설 연휴 주말 제외, 차수당 정원 20명)'],['v0.3.1','2026-12-16','교육 샘플 차수를 10차수로 확장 (12-16 ~ 2027-02-17, 매주 수 19:00–21:00)'],['v0.3.0','2026-12-15','LC·GC·TLC 조작조건을 표로 정리, 앱·DB 버전 표시, 검수 현황 표시'],['v0.2.0','2026-12-15','약전 제13개정 의약품각조 2,092품목 연결 (전부 미검수)'],['v0.1.0','2026-12-12','시연판: 3품목, 교육 신청, 계산기, 내 메소드, 트러블슈팅']];
 const byId=id=>IDX[nid(id)];
 const CACHE={};
 async function loadIdx(){
@@ -329,6 +332,10 @@ const cnt=id=>apps().filter(a=>a.sess===id).length;
 
 /* ---------- 라우터 ---------- */
 let cardTab='purity',calcTab='std',applyTab='form',selSess=null,mask=true,sheetTab='sessions',editing=null;
+let admOK=false;const ADMIN_PIN='246810';
+function admGate(){return `<a class="back" href="#apply">‹ 교육 신청으로</a><h1>관리자</h1><p class="sub">관리자 암호를 입력해 주세요</p><div class="card"><label>관리자 암호</label><input type="password" id="adm_p" inputmode="numeric" autocomplete="off" onkeydown="if(event.key==='Enter')admIn()"><div id="adm_e" class="err"></div><button class="btn p" style="width:100%;margin-top:10px" onclick="admIn()">들어가기</button><p class="note" style="margin-top:8px">시연판의 암호는 화면 분리용이에요. 정식 운영에서는 서버에서 권한을 확인해요.</p></div>`}
+function admIn(){const v=document.getElementById('adm_p').value.trim();if(v===ADMIN_PIN){admOK=true;route()}else document.getElementById('adm_e').textContent='암호가 맞지 않아요.'}
+function admLock(){admOK=false;go('apply')}
 function route(){
  const h=(location.hash||'#home').slice(1);
  const base=h.startsWith('card-')?'card':h;
@@ -343,7 +350,7 @@ function route(){
  else if(base==='methods')v.innerHTML=methodsView();
  else if(base==='calc')v.innerHTML=calcView();
  else if(base==='apply')v.innerHTML=applyView();
- else if(base==='admin')v.innerHTML=`<a class="back" href="#apply">‹ 교육 신청으로</a><h1>접수 관리</h1><p class="sub">대표님 화면 · 시연용 미리보기</p>${adminView()}`;
+ else if(base==='admin')v.innerHTML=admOK?`<a class="back" href="#apply">‹ 교육 신청으로</a><h1>접수 관리</h1><p class="sub">관리자 화면 · 시연용 미리보기</p><button class="btn s" onclick="admLock()" style="margin-bottom:8px">관리자 잠그기</button>${adminView()}`:admGate();
  else if(base==='history')v.innerHTML=historyView();
  else if(base==='search')v.innerHTML=searchView();
  else v.innerHTML=homeView();
@@ -683,7 +690,7 @@ function applyView(){
  <h2>1. 희망 차수</h2>
  <select id="a_sess" onchange="selSess=this.value?+this.value:null"><option value="">차수를 선택하세요</option>${SESS.map(s=>{const left=s.cap-cnt(s.id),off=cl[s.id]||left<=0;return `<option value="${s.id}" ${off?'disabled':''} ${selSess===s.id?'selected':''}>${s.label} · ${shortD(s.date)}${off?' · 마감':' · 잔여 '+Math.max(left,0)}</option>`}).join('')}</select>
  <h2 style="margin-top:14px">2. 신청 정보</h2>
- <div class="card"><label>이름</label><input type="text" id="a_n" autocomplete="off"><label>연락처</label><input type="tel" id="a_t" placeholder="010-0000-0000" autocomplete="off"><label>비밀번호 (숫자 4자리)</label><input type="password" id="a_p" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off"><p class="note" style="margin:4px 0 0">신청 내용을 확인하거나 차수를 바꿀 때 연락처와 이 번호로 로그인해요. 휴대폰 잠금번호·카드 비밀번호처럼 다른 곳에서 쓰는 번호는 쓰지 마세요.</p><label>학교</label><input type="text" id="a_s" autocomplete="off"><label>비고 (선택)</label><input type="text" id="a_m" autocomplete="off">
+ <div class="card"><label>이름</label><input type="text" id="a_n" autocomplete="off"><label>연락처</label><input type="tel" id="a_t" placeholder="010-0000-0000" autocomplete="off" oninput="fillPw()"><label>비밀번호 (숫자 4자리)</label><input type="text" id="a_p" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off" oninput="pwTouched=true"><div class="ok" style="background:var(--goldT);border-color:var(--gold);color:#5A4400;margin-top:6px;font-size:13px;line-height:1.6"><b>꼭 읽어 주세요</b><br>· 연락처를 입력하면 <b>연락처 뒤 4자리</b>가 자동으로 들어가요. 연락처를 아는 사람은 쉽게 추측할 수 있으니 <b>가능하면 다른 4자리로 바꿔 주세요.</b><br>· 이 번호로 내 신청 확인·차수 변경·취소를 해요. 신청 후에는 직접 바꿀 수 없으니 기억해 두세요.<br>· 휴대폰 잠금번호·카드 비밀번호처럼 다른 곳에서 쓰는 번호는 쓰지 마세요.<br>· 잊어버렸다면 운영자에게 문의해 주세요.</div><label>학교</label><input type="text" id="a_s" autocomplete="off"><label>비고 (선택)</label><input type="text" id="a_m" autocomplete="off">
  ${addActive().length?` <h2 style="margin-top:16px">3. 추가 교육 (결합 할인)</h2>
  <p class="note" style="margin:0 0 6px">메인 과정을 신청하면 추가 교육을 할인가로 함께 신청할 수 있어요. 금액은 샘플이에요.</p>
  <div id="addbox">${addBox()}</div>
@@ -694,10 +701,11 @@ function applyView(){
  <label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px"><input type="checkbox" id="a_c" style="width:20px;height:20px"> 위 내용에 동의합니다 (필수)</label>
  <div id="a_e" class="err"></div>
  <button class="btn p" style="width:100%;margin-top:12px" onclick="submitApp()">신청하기</button></div>
- <p class="note">정식 운영에서는 같은 신청 내용이 구글 시트에 한 줄씩 쌓여요. 시연판은 이 브라우저 안에서만 보여줘요.</p><a class="btn s" href="#admin" style="margin-top:6px">대표님 화면 미리보기 ›</a>`
+ <p class="note">정식 운영에서는 같은 신청 내용이 구글 시트에 한 줄씩 쌓여요. 시연판은 이 브라우저 안에서만 보여줘요.</p>`
 }
 let me=null;
-const tdig=t=>String(t).replace(/\D/g,'');
+const tdig=t=>String(t).replace(/\D/g,'');let pwTouched=false;
+function fillPw(){const pw0=document.getElementById('a_p');if(pw0.value==='')pwTouched=false;if(pwTouched)return;const d=tdig(document.getElementById('a_t').value),pw=document.getElementById('a_p');if(d.length>=9)pw.value=d.slice(-4)}
 const nextId=()=>'A-'+String(apps().reduce((m,a)=>Math.max(m,parseInt(String(a.id).slice(2))||0),0)+1).padStart(3,'0');
 function submitApp(){const g=i=>document.getElementById(i).value.trim();const e=document.getElementById('a_e');
  if(!selSess){e.textContent='희망 차수를 선택해 주세요.';return}
@@ -706,9 +714,9 @@ function submitApp(){const g=i=>document.getElementById(i).value.trim();const e=
  if(!/^\d{4}$/.test(g('a_p'))){e.textContent='비밀번호는 숫자 4자리로 입력해 주세요.';return}
  if(!document.getElementById('a_c').checked){e.textContent='개인정보 수집·이용에 동의해 주세요.';return}
  const tl=tdig(g('a_t'));if(apps().some(a=>tdig(a.tel)===tl)){e.textContent='이미 신청된 연락처예요. "내 신청"에서 로그인하면 차수를 바꾸거나 취소할 수 있어요.';return}
- const L=apps().slice();const id=nextId();const s=SESS.find(x=>x.id===selSess);const ad=selAdd.slice(),am=addSum();
+ const L=apps().slice();const id=nextId();const s=SESS.find(x=>x.id===selSess);const ad=selAdd.slice(),am=addSum();const PW=g('a_p'),same=PW===tl.slice(-4);pwTouched=false;
  L.push({id,at:now(),sess:selSess,label:s.label+' '+s.date,name:g('a_n'),tel:g('a_t'),pw:g('a_p'),school:g('a_s'),memo:g('a_m'),add:ad,amt:am,hist:[]});store.set('pnb_apps',L);selSess=null;selAdd=[];me=tl;route();
- document.getElementById('msg').innerHTML=`<div class="ok"><b>접수됐어요.</b> 접수번호 ${id} · ${esc(s.label)} ${esc(s.date)}${ad.length?'<br>추가 교육 '+esc(addName(ad))+' · '+won(am):''}<br><span class="note">차수를 바꾸거나 취소하려면 "내 신청"에서 연락처와 비밀번호로 로그인하세요. 대표님 화면의 "접수 목록"에서 바로 확인할 수 있어요.</span></div>`}
+ document.getElementById('msg').innerHTML=`<div class="ok"><b>접수됐어요.</b> 비밀번호 <b>${esc(PW)}</b>${same?' (연락처 뒤 4자리 그대로예요 · 쉽게 추측될 수 있어요)':''} · 접수번호 ${id} · ${esc(s.label)} ${esc(s.date)}${ad.length?'<br>추가 교육 '+esc(addName(ad))+' · '+won(am):''}<br><span class="note">차수를 바꾸거나 취소하려면 "내 신청"에서 연락처와 비밀번호로 로그인하세요. 접수 내용은 운영자가 확인해요.</span></div>`}
 function lockInfo(t){const L=store.get('pnb_lock',{});const x=L[t];return x&&x.until&&Date.now()<x.until?Math.ceil((x.until-Date.now())/60000):0}
 function doLogin(){const t=tdig(document.getElementById('l_t').value),p=document.getElementById('l_p').value.trim(),e=document.getElementById('l_e');
  const m=lockInfo(t);if(m){e.textContent='비밀번호를 여러 번 틀려 잠겼어요. 약 '+m+'분 뒤에 다시 시도해 주세요.';return}
