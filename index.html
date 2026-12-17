@@ -66,7 +66,7 @@ table.kv th{width:112px;color:var(--mute);font-weight:500}
 .src{font-size:12.5px;color:var(--navy);font-weight:500}
 .note{font-size:12px;color:var(--mute)}
 label{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 4px}
-input[type=text],input[type=tel],input[type=number],select,textarea{width:100%;height:44px;border:1px solid #D5D9E8;border-radius:12px;padding:0 12px;background:#fff;font-size:15px}
+input[type=text],input[type=tel],input[type=number],input[type=email],input[type=password],select,textarea{width:100%;height:44px;border:1px solid #D5D9E8;border-radius:12px;padding:0 12px;background:#fff;font-size:15px}
 textarea{height:auto;padding:10px 12px;line-height:1.5}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .out{background:var(--tealT);border:1px solid var(--teal);border-radius:14px;padding:14px;margin-top:12px}
@@ -242,6 +242,7 @@ textarea{height:auto;padding:10px 12px;line-height:1.5}
 .top{padding-right:12px}
 .hero{min-height:150px}
 .tabs .tab{padding:9px 11px;font-size:13.5px}
+.fm label.fl{font-size:15px;font-weight:700;color:var(--navy);margin:16px 0 5px;padding-top:12px;border-top:1px solid var(--line)}.fm label.fl:first-child{border-top:0;padding-top:0;margin-top:2px}
 .foot{text-align:center;padding:6px 0 96px;font-size:12px}.foot a{color:#9AA1BD;padding:10px 14px;display:inline-block}
 @media(min-width:900px){.foot{padding-bottom:30px}}
 </style>
@@ -286,8 +287,8 @@ function brand(){return '<div class="brand"><div class="mk">'+lg()+'</div><div><
 let ITEMS=[];const IDX={};
 const ID_MAP={glucosamine:'glucosamine-sulfate-crystallized',gliclazide:'gliclazide',glycyrrhizinate:'dipotassium-glycyrrhizinate'};
 const nid=id=>ID_MAP[id]||id;
-const APP_VER='0.8.1',DB_DATE='2026-12-15';
-const CHANGES=[['v0.8.1','2026-12-17','교육 선발 학교를 "본인 소속 학교와 같아요" 체크박스(기본 체크)로 변경, 입금자명을 "이름+연락처 뒤 4자리"로 안내, 입금 상태 문구를 "입금 확인 전"으로 변경'],['v0.8.0','2026-12-17','교육 신청에 이메일·소속(본인 학교/교육 선발 학교) 추가, 입금 안내(계좌·금액) 카드 추가, 차수 변경 전 확인 단계 추가, 관리자 화면에 ⑤ 입금 설정과 입금 확인 표시 추가'],['v0.7.0','2026-12-17','관리자 화면을 화면 맨 아래 "관리자" 입구로 옮기고 암호로 열도록 변경(시연용), 신청 비밀번호에 연락처 뒤 4자리 자동 입력과 안내·경고 문구 추가'],['v0.6.1','2026-12-16','공지에서 "가까운 차수" 줄 제거'],['v0.6.0','2026-12-16','대표님 화면에 공지 편집(④)과 할인혜택 ON/OFF·금액 편집(③) 추가, 공지에 수정일 표시, 할인 꺼지면 신청칸·공지 혜택 줄 함께 숨김'],['v0.5.0','2026-12-16','교육 신청에 비밀번호(숫자 4자리) 추가, 연락처+비밀번호 로그인으로 내 신청 확인·차수 변경·취소, 5회 오류 시 10분 잠금, 변경 이력 기록'],['v0.4.1','2026-12-16','교육 신청 상단에 공지 카드 추가, 차수 선택을 드롭다운으로 변경, 교육명을 GTC 교육으로 변경'],['v0.4.0','2026-12-16','교육 신청에 추가 교육(미생물·GMP 이론) 결합 할인 신청칸과 금액 표시 추가 (결제는 앱 밖, 금액은 샘플)'],['v0.3.2','2026-12-16','교육 샘플 차수를 주말 1박 2일 10차수로 변경 (12-19 ~ 2027-02-28, 설 연휴 주말 제외, 차수당 정원 20명)'],['v0.3.1','2026-12-16','교육 샘플 차수를 10차수로 확장 (12-16 ~ 2027-02-17, 매주 수 19:00–21:00)'],['v0.3.0','2026-12-15','LC·GC·TLC 조작조건을 표로 정리, 앱·DB 버전 표시, 검수 현황 표시'],['v0.2.0','2026-12-15','약전 제13개정 의약품각조 2,092품목 연결 (전부 미검수)'],['v0.1.0','2026-12-12','시연판: 3품목, 교육 신청, 계산기, 내 메소드, 트러블슈팅']];
+const APP_VER='0.8.2',DB_DATE='2026-12-15';
+const CHANGES=[['v0.8.2','2026-12-17','신청 정보 항목 이름을 더 크고 굵게 바꾸고 구분선 추가, 교육 선발 학교 문구 정리'],['v0.8.1','2026-12-17','교육 선발 학교를 "본인 소속 학교와 같아요" 체크박스(기본 체크)로 변경, 입금자명을 "이름+연락처 뒤 4자리"로 안내, 입금 상태 문구를 "입금 확인 전"으로 변경'],['v0.8.0','2026-12-17','교육 신청에 이메일·소속(본인 학교/교육 선발 학교) 추가, 입금 안내(계좌·금액) 카드 추가, 차수 변경 전 확인 단계 추가, 관리자 화면에 ⑤ 입금 설정과 입금 확인 표시 추가'],['v0.7.0','2026-12-17','관리자 화면을 화면 맨 아래 "관리자" 입구로 옮기고 암호로 열도록 변경(시연용), 신청 비밀번호에 연락처 뒤 4자리 자동 입력과 안내·경고 문구 추가'],['v0.6.1','2026-12-16','공지에서 "가까운 차수" 줄 제거'],['v0.6.0','2026-12-16','대표님 화면에 공지 편집(④)과 할인혜택 ON/OFF·금액 편집(③) 추가, 공지에 수정일 표시, 할인 꺼지면 신청칸·공지 혜택 줄 함께 숨김'],['v0.5.0','2026-12-16','교육 신청에 비밀번호(숫자 4자리) 추가, 연락처+비밀번호 로그인으로 내 신청 확인·차수 변경·취소, 5회 오류 시 10분 잠금, 변경 이력 기록'],['v0.4.1','2026-12-16','교육 신청 상단에 공지 카드 추가, 차수 선택을 드롭다운으로 변경, 교육명을 GTC 교육으로 변경'],['v0.4.0','2026-12-16','교육 신청에 추가 교육(미생물·GMP 이론) 결합 할인 신청칸과 금액 표시 추가 (결제는 앱 밖, 금액은 샘플)'],['v0.3.2','2026-12-16','교육 샘플 차수를 주말 1박 2일 10차수로 변경 (12-19 ~ 2027-02-28, 설 연휴 주말 제외, 차수당 정원 20명)'],['v0.3.1','2026-12-16','교육 샘플 차수를 10차수로 확장 (12-16 ~ 2027-02-17, 매주 수 19:00–21:00)'],['v0.3.0','2026-12-15','LC·GC·TLC 조작조건을 표로 정리, 앱·DB 버전 표시, 검수 현황 표시'],['v0.2.0','2026-12-15','약전 제13개정 의약품각조 2,092품목 연결 (전부 미검수)'],['v0.1.0','2026-12-12','시연판: 3품목, 교육 신청, 계산기, 내 메소드, 트러블슈팅']];
 const byId=id=>IDX[nid(id)];
 const CACHE={};
 async function loadIdx(){
@@ -701,7 +702,7 @@ function applyView(){
  <h2>1. 희망 차수</h2>
  <select id="a_sess" onchange="selSess=this.value?+this.value:null"><option value="">차수를 선택하세요</option>${SESS.map(s=>{const left=s.cap-cnt(s.id),off=cl[s.id]||left<=0;return `<option value="${s.id}" ${off?'disabled':''} ${selSess===s.id?'selected':''}>${s.label} · ${shortD(s.date)}${off?' · 마감':' · 잔여 '+Math.max(left,0)}</option>`}).join('')}</select>
  <h2 style="margin-top:14px">2. 신청 정보</h2>
- <div class="card"><label>이름</label><input type="text" id="a_n" autocomplete="off"><label>연락처</label><input type="tel" id="a_t" placeholder="010-0000-0000" autocomplete="off" oninput="fillPw()"><label>이메일</label><input type="email" id="a_em" placeholder="name@example.com" autocomplete="off"><label>비밀번호 (숫자 4자리)</label><input type="text" id="a_p" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off" oninput="pwTouched=true"><div class="ok" style="background:var(--goldT);border-color:var(--gold);color:#5A4400;margin-top:6px;font-size:13px;line-height:1.6"><b>꼭 읽어 주세요</b><br>· 연락처를 입력하면 <b>연락처 뒤 4자리</b>가 자동으로 들어가요. 연락처를 아는 사람은 쉽게 추측할 수 있으니 <b>가능하면 다른 4자리로 바꿔 주세요.</b><br>· 이 번호로 내 신청 확인·차수 변경·취소를 해요. 신청 후에는 직접 바꿀 수 없으니 기억해 두세요.<br>· 휴대폰 잠금번호·카드 비밀번호처럼 다른 곳에서 쓰는 번호는 쓰지 마세요.<br>· 잊어버렸다면 운영자에게 문의해 주세요.</div><label>본인 소속 학교 (지금 다니는·근무하는 학교)</label><input type="text" id="a_s" autocomplete="off"><label>교육 선발 학교</label><label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin-top:4px"><input type="checkbox" id="a_same" checked style="width:20px;height:20px" onchange="selMode(this.checked)"> 본인 소속 학교와 같아요</label><div id="a_selw" style="display:none"><label>나를 선발해 준 학교</label><input type="text" id="a_sel" autocomplete="off" placeholder="선발한 학교 이름"></div><p class="note" style="margin:4px 0 0">두 칸이 헷갈릴 수 있어요. <b>본인 소속 학교</b>는 내가 속한 학교, <b>교육 선발 학교</b>는 나를 이 교육에 추천·선발해 준 학교예요.</p><label>비고 (선택)</label><input type="text" id="a_m" autocomplete="off">
+ <div class="card fm"><label class="fl">이름</label><input type="text" id="a_n" autocomplete="off"><label class="fl">연락처</label><input type="tel" id="a_t" placeholder="010-0000-0000" autocomplete="off" oninput="fillPw()"><label class="fl">이메일</label><input type="email" id="a_em" placeholder="name@example.com" autocomplete="off"><label class="fl">비밀번호 (숫자 4자리)</label><input type="text" id="a_p" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off" oninput="pwTouched=true"><div class="ok" style="background:var(--goldT);border-color:var(--gold);color:#5A4400;margin-top:6px;font-size:13px;line-height:1.6"><b>꼭 읽어 주세요</b><br>· 연락처를 입력하면 <b>연락처 뒤 4자리</b>가 자동으로 들어가요. 연락처를 아는 사람은 쉽게 추측할 수 있으니 <b>가능하면 다른 4자리로 바꿔 주세요.</b><br>· 이 번호로 내 신청 확인·차수 변경·취소를 해요. 신청 후에는 직접 바꿀 수 없으니 기억해 두세요.<br>· 휴대폰 잠금번호·카드 비밀번호처럼 다른 곳에서 쓰는 번호는 쓰지 마세요.<br>· 잊어버렸다면 운영자에게 문의해 주세요.</div><label class="fl">본인 소속 학교 (지금 다니는·근무하는 학교)</label><input type="text" id="a_s" autocomplete="off"><label class="fl">교육 선발 학교 <span style="font-weight:400;font-size:13px;color:var(--mute)">(이 교육에 나를 보내준 학교)</span></label><label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px;margin-top:4px"><input type="checkbox" id="a_same" checked style="width:20px;height:20px" onchange="selMode(this.checked)"> 본인 소속 학교와 같아요</label><div id="a_selw" style="display:none"><label style="margin-top:8px">선발 학교 이름</label><input type="text" id="a_sel" autocomplete="off" placeholder="예: ○○고등학교"></div><p class="note" style="margin:4px 0 0">다른 학교에서 선발해 이 교육에 보낸 경우에만 체크를 풀고 학교 이름을 적어 주세요.</p><label class="fl">비고 (선택)</label><input type="text" id="a_m" autocomplete="off">
  ${addActive().length?` <h2 style="margin-top:16px">3. 추가 교육 (결합 할인)</h2>
  <p class="note" style="margin:0 0 6px">메인 과정을 신청하면 추가 교육을 할인가로 함께 신청할 수 있어요. 금액은 샘플이에요.</p>
  <div id="addbox">${addBox()}</div>
@@ -724,7 +725,7 @@ function submitApp(){const g=i=>document.getElementById(i).value.trim();const e=
  if(!selSess){e.textContent='희망 차수를 선택해 주세요.';return}
  if(!g('a_n')||!g('a_t')||!g('a_s')||!g('a_em')){e.textContent='이름, 연락처, 이메일, 본인 소속 학교를 입력해 주세요.';return}
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(g('a_em'))){e.textContent='이메일 형식을 확인해 주세요.';return}
- if(!document.getElementById('a_same').checked&&!g('a_sel')){e.textContent='선발해 준 학교 이름을 입력해 주세요.';return}
+ if(!document.getElementById('a_same').checked&&!g('a_sel')){e.textContent='선발 학교 이름을 입력해 주세요.';return}
  if(!/^[0-9\- ]{9,13}$/.test(g('a_t'))){e.textContent='연락처 형식을 확인해 주세요.';return}
  if(!/^\d{4}$/.test(g('a_p'))){e.textContent='비밀번호는 숫자 4자리로 입력해 주세요.';return}
  if(!document.getElementById('a_c').checked){e.textContent='개인정보 수집·이용에 동의해 주세요.';return}
