@@ -288,8 +288,8 @@ function brand(){return '<div class="brand"><div class="mk">'+lg()+'</div><div><
 let ITEMS=[];const IDX={};
 const ID_MAP={glucosamine:'glucosamine-sulfate-crystallized',gliclazide:'gliclazide',glycyrrhizinate:'dipotassium-glycyrrhizinate'};
 const nid=id=>ID_MAP[id]||id;
-const APP_VER='0.11.0',DB_DATE='2026-12-15';
-const CHANGES=[['v0.11.0','2026-12-22','하루짜리 차수(날짜 1일) 표시 지원, 교육별 입금 안내 사용 ON/OFF, 교육별 신청 대상 제한(다른 교육 신청자만) 추가'],['v0.10.0','2026-12-17','교육을 여러 개 운영할 수 있게 변경: 교육 목록 → 교육별 신청, 관리자 화면에서 교육마다 이름·공개·신청 방식(바로 확정/승인 후 확정/안내만)·입력 항목·차수·할인·공지·입금 계좌와 교육비를 따로 설정, 내 신청에서 교육별로 확인'],['v0.9.0','2026-12-17','관리자 화면에서 차수를 추가·수정·삭제할 수 있게 변경(날짜·시간·정원·마감), 접수 목록에서 연락처·비밀번호를 기본으로 보이게 하고 이름·연락처로 찾기 추가'],['v0.8.3','2026-12-17','관리자 암호 초기값을 123456으로 변경(시연용)'],['v0.8.2','2026-12-17','신청 정보 항목 이름을 더 크고 굵게 바꾸고 구분선 추가, 교육 선발 학교 문구 정리'],['v0.8.1','2026-12-17','교육 선발 학교를 "본인 소속 학교와 같아요" 체크박스(기본 체크)로 변경, 입금자명을 "이름+연락처 뒤 4자리"로 안내, 입금 상태 문구를 "입금 확인 전"으로 변경'],['v0.8.0','2026-12-17','교육 신청에 이메일·소속(본인 학교/교육 선발 학교) 추가, 입금 안내(계좌·금액) 카드 추가, 차수 변경 전 확인 단계 추가, 관리자 화면에 ⑤ 입금 설정과 입금 확인 표시 추가'],['v0.7.0','2026-12-17','관리자 화면을 화면 맨 아래 "관리자" 입구로 옮기고 암호로 열도록 변경(시연용), 신청 비밀번호에 연락처 뒤 4자리 자동 입력과 안내·경고 문구 추가'],['v0.6.1','2026-12-16','공지에서 "가까운 차수" 줄 제거'],['v0.6.0','2026-12-16','대표님 화면에 공지 편집(④)과 할인혜택 ON/OFF·금액 편집(③) 추가, 공지에 수정일 표시, 할인 꺼지면 신청칸·공지 혜택 줄 함께 숨김'],['v0.5.0','2026-12-16','교육 신청에 비밀번호(숫자 4자리) 추가, 연락처+비밀번호 로그인으로 내 신청 확인·차수 변경·취소, 5회 오류 시 10분 잠금, 변경 이력 기록'],['v0.4.1','2026-12-16','교육 신청 상단에 공지 카드 추가, 차수 선택을 드롭다운으로 변경, 교육명을 GTC 교육으로 변경'],['v0.4.0','2026-12-16','교육 신청에 추가 교육(미생물·GMP 이론) 결합 할인 신청칸과 금액 표시 추가 (결제는 앱 밖, 금액은 샘플)'],['v0.3.2','2026-12-16','교육 샘플 차수를 주말 1박 2일 10차수로 변경 (12-19 ~ 2027-02-28, 설 연휴 주말 제외, 차수당 정원 20명)'],['v0.3.1','2026-12-16','교육 샘플 차수를 10차수로 확장 (12-16 ~ 2027-02-17, 매주 수 19:00–21:00)'],['v0.3.0','2026-12-15','LC·GC·TLC 조작조건을 표로 정리, 앱·DB 버전 표시, 검수 현황 표시'],['v0.2.0','2026-12-15','약전 제13개정 의약품각조 2,092품목 연결 (전부 미검수)'],['v0.1.0','2026-12-12','시연판: 3품목, 교육 신청, 계산기, 내 메소드, 트러블슈팅']];
+const APP_VER='0.12.0',DB_DATE='2026-12-15';
+const CHANGES=[['v0.12.0','2026-12-22','약전 메뉴에 GMP 용어집 추가: 의약품 30개·화장품 32개, 용어·초성·뜻으로 찾기, 용어마다 법령 조항 표시(전부 미검수)'],['v0.11.0','2026-12-22','하루짜리 차수(날짜 1일) 표시 지원, 교육별 입금 안내 사용 ON/OFF, 교육별 신청 대상 제한(다른 교육 신청자만) 추가'],['v0.10.0','2026-12-17','교육을 여러 개 운영할 수 있게 변경: 교육 목록 → 교육별 신청, 관리자 화면에서 교육마다 이름·공개·신청 방식(바로 확정/승인 후 확정/안내만)·입력 항목·차수·할인·공지·입금 계좌와 교육비를 따로 설정, 내 신청에서 교육별로 확인'],['v0.9.0','2026-12-17','관리자 화면에서 차수를 추가·수정·삭제할 수 있게 변경(날짜·시간·정원·마감), 접수 목록에서 연락처·비밀번호를 기본으로 보이게 하고 이름·연락처로 찾기 추가'],['v0.8.3','2026-12-17','관리자 암호 초기값을 123456으로 변경(시연용)'],['v0.8.2','2026-12-17','신청 정보 항목 이름을 더 크고 굵게 바꾸고 구분선 추가, 교육 선발 학교 문구 정리'],['v0.8.1','2026-12-17','교육 선발 학교를 "본인 소속 학교와 같아요" 체크박스(기본 체크)로 변경, 입금자명을 "이름+연락처 뒤 4자리"로 안내, 입금 상태 문구를 "입금 확인 전"으로 변경'],['v0.8.0','2026-12-17','교육 신청에 이메일·소속(본인 학교/교육 선발 학교) 추가, 입금 안내(계좌·금액) 카드 추가, 차수 변경 전 확인 단계 추가, 관리자 화면에 ⑤ 입금 설정과 입금 확인 표시 추가'],['v0.7.0','2026-12-17','관리자 화면을 화면 맨 아래 "관리자" 입구로 옮기고 암호로 열도록 변경(시연용), 신청 비밀번호에 연락처 뒤 4자리 자동 입력과 안내·경고 문구 추가'],['v0.6.1','2026-12-16','공지에서 "가까운 차수" 줄 제거'],['v0.6.0','2026-12-16','대표님 화면에 공지 편집(④)과 할인혜택 ON/OFF·금액 편집(③) 추가, 공지에 수정일 표시, 할인 꺼지면 신청칸·공지 혜택 줄 함께 숨김'],['v0.5.0','2026-12-16','교육 신청에 비밀번호(숫자 4자리) 추가, 연락처+비밀번호 로그인으로 내 신청 확인·차수 변경·취소, 5회 오류 시 10분 잠금, 변경 이력 기록'],['v0.4.1','2026-12-16','교육 신청 상단에 공지 카드 추가, 차수 선택을 드롭다운으로 변경, 교육명을 GTC 교육으로 변경'],['v0.4.0','2026-12-16','교육 신청에 추가 교육(미생물·GMP 이론) 결합 할인 신청칸과 금액 표시 추가 (결제는 앱 밖, 금액은 샘플)'],['v0.3.2','2026-12-16','교육 샘플 차수를 주말 1박 2일 10차수로 변경 (12-19 ~ 2027-02-28, 설 연휴 주말 제외, 차수당 정원 20명)'],['v0.3.1','2026-12-16','교육 샘플 차수를 10차수로 확장 (12-16 ~ 2027-02-17, 매주 수 19:00–21:00)'],['v0.3.0','2026-12-15','LC·GC·TLC 조작조건을 표로 정리, 앱·DB 버전 표시, 검수 현황 표시'],['v0.2.0','2026-12-15','약전 제13개정 의약품각조 2,092품목 연결 (전부 미검수)'],['v0.1.0','2026-12-12','시연판: 3품목, 교육 신청, 계산기, 내 메소드, 트러블슈팅']];
 const byId=id=>IDX[nid(id)];
 const CACHE={};
 async function loadIdx(){
@@ -392,7 +392,7 @@ function admLock(){admOK=false;go('apply')}
 function route(){
  const h=(location.hash||'#home').slice(1);
  const base=h.startsWith('card-')?'card':h;
- const grp={home:'home',history:'home',search:'search',card:'search',calc:'calc',methods:'calc',trouble:'calc',assay:'calc',apply:'apply',admin:'apply'};
+ const grp={home:'home',history:'home',search:'search',card:'search',terms:'search',calc:'calc',methods:'calc',trouble:'calc',assay:'calc',apply:'apply',admin:'apply'};
  const cur=grp[base]||'home';curC=base==='admin'?admC:(applyC||COURSES[0].id);
  $('#side').innerHTML=brand().replace('class="brand"','class="brand" style="padding:6px 8px 16px"')+NAV.map(([k,t])=>`<a href="#${k}" class="${k===cur?'on':''}">${ICON[k]}${t}</a>`).join('');
  $('#nav').innerHTML=NAV.map(([k,t])=>`<a href="#${k}" class="${k===cur?'on':''}">${ICON[k]}${t}</a>`).join('');
@@ -405,6 +405,7 @@ function route(){
  else if(base==='apply')v.innerHTML=applyView();
  else if(base==='admin')v.innerHTML=admOK?`<a class="back" href="#apply">‹ 교육 신청으로</a><h1>접수 관리</h1><p class="sub">관리자 화면 · 시연용 미리보기</p><button class="btn s" onclick="admLock()" style="margin-bottom:8px">관리자 잠그기</button>${adminView()}`:admGate();
  else if(base==='history')v.innerHTML=historyView();
+ else if(base==='terms'){v.innerHTML=termsView();loadTerms()}
  else if(base==='search')v.innerHTML=searchView();
  else v.innerHTML=homeView();
  if(base==='calc')calcRun();
@@ -446,7 +447,7 @@ let favs=store.get('pnb_fav',['glucosamine','gliclazide','glycyrrhizinate']).map
 function toggleFav(id){favs=favs.includes(id)?favs.filter(x=>x!==id):favs.concat(id);store.set('pnb_fav',favs);if((location.hash||'').startsWith('#card-'))route();else renderList()}
 const starBtn=id=>`<button class="st ${favs.includes(id)?'on':''}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${id}')" aria-label="즐겨찾기">${favs.includes(id)?'★':'☆'}</button>`;
 function searchView(){
- return `<h1>약전</h1><p class="sub">품목을 검색하거나 즐겨찾기에서 바로 열어요.</p>
+ return `${segS('s')}<h1>약전</h1><p class="sub">품목을 검색하거나 즐겨찾기에서 바로 열어요.</p>
  <div class="srow"><div class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B6385" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="text" value="${esc(q)}" placeholder="성분명 · 초성(ㄱㅂㅅ) · 화학명 · 분자식 · CAS" oninput="q=this.value;renderList()" onkeydown="if(event.key==='Enter'){renderList();this.blur()}" autocomplete="off"></div><button class="btn p" onclick="renderList();document.getElementById('q').blur()">검색</button></div>
  <div class="chips" style="margin-top:10px">${[['all','전체'],['name','성분명'],['chem','화학명'],['fc','분자식·CAS']].map(([k,t])=>`<span class="chip ${scope===k?'on':''}" onclick="scope='${k}';route()">${t}</span>`).join('')}</div>
  <div class="chips">${['전체','원료','제제','생약','생물학적제제'].map(t=>`<span class="chip ${typef===t?'on':''}" onclick="typef='${t}';lim=100;route()">${t}</span>`).join('')}</div>
@@ -482,6 +483,32 @@ function listHtml(L,noF,flat,cap){
 function choBar(){const have=new Set(ITEMS.filter(match).map(it=>cho(it.ko)));
  return ['전체'].concat(CHO).map(c=>`<span class="cho ${chof===c?'on':''} ${c!=='전체'&&!have.has(c)?'off':''}" onclick="${c!=='전체'&&!have.has(c)?'':`chof='${c}';lim=100;renderList()`}">${c}</span>`).join('')}
 function renderList(){const e=$('#sbody');if(e)e.innerHTML=sbody()}
+
+/* ---------- GMP 용어집 (data/gmp.json, 법령 원문 그대로 · 미검수) ---------- */
+const segS=a=>`<div class="seg"><a href="#search" class="${a==='s'?'on':''}">약전 품목</a><a href="#terms" class="${a==='t'?'on':''}">GMP 용어집</a></div>`;
+let GT=null,gtErr=false,gtP=null,gtQ='',gtSrc='drug';
+function loadTerms(){if(GT||gtP)return;gtErr=false;gtRender();gtP=fetch('data/gmp.json').then(r=>{if(!r.ok)throw new Error('gmp '+r.status);return r.json()}).then(d=>{GT=d},()=>{gtErr=true}).then(()=>{gtP=null;gtRender()})}
+const JAMO2={'ㄳ':'ㄱㅅ','ㄵ':'ㄴㅈ','ㄶ':'ㄴㅎ','ㄺ':'ㄹㄱ','ㄻ':'ㄹㅁ','ㄼ':'ㄹㅂ','ㄽ':'ㄹㅅ','ㄾ':'ㄹㅌ','ㄿ':'ㄹㅍ','ㅀ':'ㄹㅎ','ㅄ':'ㅂㅅ'};
+const gtN=s=>s.toLowerCase().replace(/[\s·ㆍ・]/g,'');
+/* 2: 용어·별칭·초성 일치, 1: 뜻에만 있음, 0: 없음 */
+function gtHit(x){const k=gtN(gtQ);if(!k)return 2;if(JAMO.test(k)){const c=k.replace(/[ㄳ-ㅄ]/g,z=>JAMO2[z]||CMAP[z]||z).replace(/[ㄲㄸㅃㅆㅉ]/g,z=>CMAP[z]);return x.c.split(' ').some(s=>s.includes(c))?2:0}return [x.k].concat(x.a).some(s=>gtN(s).includes(k))?2:gtN(x.d).includes(k)?1:0}
+function gtBody(){
+ if(!GT)return `<div class="card note" style="text-align:center">${gtErr?'용어집을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.<br><button class="btn s" style="margin-top:8px" onclick="loadTerms()">다시 시도</button>':'용어집을 불러오는 중…'}</div>`;
+ const s=GT.find(x=>x.id===gtSrc),o=GT.find(x=>x.id!==gtSrc),k=gtN(gtQ),L=srt(s.items.filter(gtHit).map(x=>Object.assign({ko:x.k},x))),on=k?o.items.filter(gtHit).length:0;
+ const G={};L.forEach(x=>{(G[cho(x.k)]=G[cho(x.k)]||[]).push(x)});
+ const row=x=>`<details class="tsd" ${k&&gtHit(x)===2?'open':''}><summary><span>${esc(x.k)}${x.a.length?` <span class="note">${esc(x.a.join(', '))}</span>`:''}</span></summary><div class="quote">${esc(x.d)}</div><div class="src">${esc(s.n)} GMP · ${esc(x.r)} <span class="tag c">${x.u?'검수완료':'미검수'}</span></div></details>`;
+ const grp=(t,A)=>A.length?`<div class="gh">${t}<span>${A.length}</span></div>${A.map(row).join('')}`:'',eq=x=>[x.k].concat(x.a).some(s=>gtN(s)===k)?0:1;
+ return `<div class="note" style="margin:10px 2px 8px">${k?'검색 결과':esc(s.n)+' GMP 용어'} ${L.length}개</div>`
+ +(L.length?(k?grp('용어',L.filter(x=>gtHit(x)===2).sort((a,b)=>eq(a)-eq(b)))+grp('뜻에 포함',L.filter(x=>gtHit(x)===1)):CHO.filter(c=>G[c]).map(c=>grp(c,G[c])).join('')):`<div class="card note">${esc(s.n)} GMP에는 맞는 용어가 없어요.</div>`)
+ +(on?`<button class="btn" style="width:100%;margin-top:10px" onclick="gtSrc='${o.id}';route()">${esc(o.n)} GMP에서 찾은 ${on}개 보기</button>`:'')
+ +`<p class="src" style="margin-top:14px">원문 · ${esc(s.t)} · ${esc(s.v)}</p>`}
+function gtRender(){const e=$('#gtb');if(e)e.innerHTML=gtBody()}
+function termsView(){
+ return `${segS('t')}<h1>GMP 용어집</h1><p class="sub">용어를 누르면 법령에 적힌 뜻이 나와요.</p>
+ <div class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B6385" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="gq" type="text" value="${esc(gtQ)}" placeholder="용어 · 초성(ㅇㅌ) · 뜻" oninput="gtQ=this.value;gtRender()" onkeydown="if(event.key==='Enter'&&!event.isComposing)this.blur()" aria-label="GMP 용어 검색" autocomplete="off"></div>
+ <div class="chips">${[['drug','의약품'],['cos','화장품']].map(([k,t])=>`<span class="chip ${gtSrc===k?'on':''}" onclick="gtSrc='${k}';route()">${t}</span>`).join('')}</div>
+ <div id="gtb">${gtBody()}</div>
+ <p class="note" style="margin-top:10px">모두 <b>미검수</b> 자료예요. 법령 문장을 옮긴 것이라 쓰기 전에 원문과 대조해야 해요. 같은 용어도 의약품과 화장품의 뜻이 다를 수 있어요.</p>`}
 
 /* ---------- 시험법 카드 ---------- */
 
