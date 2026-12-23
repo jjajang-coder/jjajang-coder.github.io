@@ -8,7 +8,7 @@
  * 암호와 개인정보는 이 코드에 적지 마세요.
  */
 const MAIL_TO = '';            // 요약 메일을 받을 주소. 비워 두면 안 보내요.
-const VER = '1.1.0';
+const VER = '1.2.0';
 const TZ = 'Asia/Seoul';
 const SH = { app: '접수', cancel: '취소', log: '기록', cfg: '설정(수정금지)', bank: '입금내역' };
 const LOGH = ['일시', '누가', '한 일', '대상', '전', '후'];
@@ -40,9 +40,21 @@ function setup() {
   ScriptApp.getProjectTriggers().forEach(function (t) { if (['onSheetEdit', 'onSheetOpen', 'syncTabs'].indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger('onSheetEdit').forSpreadsheet(ss).onEdit().create();
   ScriptApp.newTrigger('onSheetOpen').forSpreadsheet(ss).onOpen().create();
-  ScriptApp.newTrigger('syncTabs').timeBased().everyMinutes(5).create();
-  dirty_('*'); syncTabs();
+  ScriptApp.newTrigger('syncTabs').timeBased().everyMinutes(1).create();
+  dropBlank_();
+  dirty_('*'); lock_(function () { sync_(true); });
   showCodes();
+}
+function dropBlank_() { // 시험하다 만든 빈 "새 교육"을 한 번만 정리 (비공개이고 접수가 없을 때만)
+  if (prop_().getProperty('CLEAN1')) return;
+  lock_(function () {
+    const cfg = readCfg_(), all = rows_(), out = cfg.courses.filter(function (c) { return c.name === '새 교육' && c.on === false && !all.some(function (a) { return a.course === c.id; }) && !cfg.courses.some(function (x) { return x.req === c.id; }); });
+    if (out.length && out.length < cfg.courses.length) {
+      cfg.courses = cfg.courses.filter(function (c) { return out.indexOf(c) < 0; }); writeCfg_(cfg, cfg.rev + 1);
+      logs_(out.map(function (c) { return ['제작자 (setup)', '교육 삭제', c.name, c.name, '']; }));
+    }
+    prop_().setProperty('CLEAN1', '1');
+  });
 }
 function showCodes() {
   Logger.log('제작자 암호  : ' + prop_().getProperty('CODE_OWNER'));
@@ -118,13 +130,17 @@ const ACT = {
     });
   },
   admin: function (q) { const w = who_(q); return w ? adm_(w) : bad_(); },
+  poll: function (q) { // 관리자 화면이 켜져 있을 때 몇 초마다 물어봐요. 바뀐 게 없으면 시트를 읽지 않아요.
+    const w = who_(q); if (!w) return bad_();
+    return stamp_() === String(q.stamp) ? { ok: true, same: true } : adm_(w);
+  },
   saveCfg: function (q) { const w = who_(q); return w ? lock_(function () { return saveCfg_(q, w); }) : bad_(); },
   setApp: function (q) {
     const w = who_(q); if (!w) return bad_();
     return lock_(function () {
       const a = find_(q.id); if (!a) return no_('접수를 찾지 못했어요. 새로고침해 주세요.');
       if (q.k === 'paid') { if (a.paid !== !!q.v) setPay_(a, q.v ? '입금확인' : '미확인', w); }
-      else if (q.k === 'st') { const b = a.st; a.st = q.v === '승인 대기' ? '승인 대기' : '확정'; cell_(a, C.st, a.st); log_(w, '접수 상태', a.id, b, a.st); dirty_(a.course); }
+      else if (q.k === 'st') { const b = a.st; a.st = q.v === '승인 대기' ? '승인 대기' : '확정'; cell_(a, C.st, a.st); log_(w, '접수 상태', a.id, b, a.st); dirty_(a.course); patch_(a); }
       else return no_('바꿀 수 없는 항목이에요.');
       return { ok: true };
     });
@@ -134,7 +150,7 @@ const ACT = {
     return lock_(function () {
       const s = sh_(SH.cancel), a = cancels_().filter(function (x) { return x.id === q.id; })[0]; if (!a || !a.refund) return no_('취소 내역을 찾지 못했어요.');
       s.getRange(a.row, COLS.length + 3).setNumberFormat('@').setValue(q.v ? '처리 완료' : '확인 필요');
-      log_(w, '환불', a.id, a.refund, q.v ? '처리 완료' : '확인 필요');
+      log_(w, '환불', a.id, a.refund, q.v ? '처리 완료' : '확인 필요'); BUMP_ = true;
       return { ok: true };
     });
   },
@@ -270,10 +286,12 @@ function sheet_(ss, n, head) {
   s.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold').setBackground('#E8EBF5'); s.setFrozenRows(1);
   return s;
 }
+let BUMP_ = false; // 이번 요청에서 내용이 바뀌었는지. 다 저장한 뒤에 표시를 바꿔야 앱이 옛 내용을 받지 않아요.
+function stamp_() { return prop_().getProperty('STAMP') || '0'; }
 function lock_(f) {
   const l = LockService.getScriptLock();
   if (!l.tryLock(15000)) return no_('지금 신청이 몰리고 있어요. 잠시 뒤에 다시 눌러 주세요.', 'busy');
-  try { return f(); } finally { SpreadsheetApp.flush(); CacheService.getScriptCache().remove('PUB'); l.releaseLock(); }
+  try { return f(); } finally { SpreadsheetApp.flush(); CacheService.getScriptCache().remove('PUB'); if (BUMP_) { prop_().setProperty('STAMP', Utilities.getUuid().slice(0, 12)); BUMP_ = false; } l.releaseLock(); }
 }
 function safe_(v) { return typeof v === 'string' && /^[=+\-@']/.test(v) ? "'" + v : v; } // 수식으로 실행되지 않게
 function room_(sh, row) { const m = sh.getMaxRows(); if (row > m) sh.insertRowsAfter(m, Math.max(200, row - m)); }
@@ -313,30 +331,54 @@ function logs_(L) { // [누가, 한 일, 대상, 전, 후]
   const s = sh_(SH.log), n = s.getLastRow() + 1, t = now_(); room_(s, n + L.length - 1);
   s.getRange(n, 1, L.length, LOGH.length).setNumberFormat('@').setValues(L.map(function (r) { return [t].concat(r.map(function (v) { return safe_(String(v)); })); }));
 }
-function setPay_(a, v, w) { // 입금 상태는 여기 한 곳에서만 바꿔요
+function setPay_(a, v, w, noDraw) { // 입금 상태는 여기 한 곳에서만 바꿔요
   const b = a.payt; a.payt = v; a.paid = v === '입금확인'; a.said = v === SAID;
   cell_(a, C.paid, v); log_(w, '입금 상태', a.id, b, v); dirty_(a.course);
+  if (!noDraw) patch_(a);
 }
 
 /* ===== 교육별 시트 (보기 + 입금 체크) =====
    원본은 "접수" 탭이에요. 교육별 탭은 원본을 보기 좋게 다시 그린 것이라 언제든 새로 만들 수 있어요. */
 const HUE = { no: '#FFFFFF', said: '#FFF2CC', ok: '#D9EAD3', bad: '#F4CCCC', gray: '#EFEFEF', head: '#E8EBF5', title: '#1B2559', sess: '#D5DBEF' };
-const TW = 12, TH = ['입금확인', '입금 상태', '접수번호', '이름', '연락처', '본인 학교', '선발 학교', '추가 교육', '합계', '접수 상태', '비고', '접수일시'];
+const TW = 13, TH = ['입금확인', '입금 상태', '접수번호', '이름', '연락처', '본인 학교', '선발 학교', '추가 교육', '합계', '접수 상태', '비밀번호', '비고', '접수일시'];
 function dirty_(id) {
+  BUMP_ = true;
   const d = prop_().getProperty('DIRTY') || '';
   if (d !== '*' && d.split(',').indexOf(id) < 0) prop_().setProperty('DIRTY', id === '*' ? '*' : d ? d + ',' + id : id);
 }
-function syncTabs() { // 바뀐 교육만 다시 그려요 (5분마다, 시트를 열 때, 체크했을 때)
+function syncTabs() { // 바뀐 교육만 다시 그려요 (1분마다, 시트를 열 때, 새로고침을 눌렀을 때)
   if (!prop_().getProperty('DIRTY')) return;
-  return lock_(sync_);
+  return lock_(function () { sync_(false); });
 }
-function sync_() {
+function sync_(force) {
   const d = prop_().getProperty('DIRTY') || ''; if (!d) return;
-  const cfg = readCfg_(), all = rows_(), map = tabs_(), want = d.split(',');
-  cfg.courses.forEach(function (c) { if (d === '*' || want.indexOf(c.id) >= 0) draw_(c, cfg, all, map); });
-  Object.keys(map).forEach(function (k) { if (!cfg.courses.some(function (c) { return c.id === k; })) delete map[k]; });
-  prop_().setProperty('TABS', JSON.stringify(map));
-  prop_().setProperty('DIRTY', '');
+  const cfg = readCfg_(), all = rows_(), map = tabs_(), want = d.split(','), late = [];
+  const wait = +(prop_().getProperty('WAIT') || 0); // 방금 누른 체크가 아직 처리 전이면 지우지 않고 다음 차례로 미뤄요 (최대 2번)
+  cfg.courses.forEach(function (c) {
+    if (d !== '*' && want.indexOf(c.id) < 0) return;
+    if (!force && wait < 2 && pending_(c, all, map)) late.push(c.id); else draw_(c, cfg, all, map, force);
+  });
+  Object.keys(map).forEach(function (k) {
+    if (cfg.courses.some(function (c) { return c.id === k; })) return;
+    const s = SS_.getSheets().filter(function (x) { return x.getSheetId() === map[k]; })[0]; if (s) SS_.deleteSheet(s); // 접수가 없는 교육만 삭제할 수 있어서 명단은 비어 있어요
+    delete map[k];
+  });
+  prop_().setProperty('TABS', JSON.stringify(map)); prop_().setProperty('DIRTY', late.join(',')); prop_().setProperty('WAIT', String(late.length ? wait + 1 : 0));
+}
+function tabOf_(cid, map) { const id = (map || tabs_())[cid]; if (!id) return null; sh_(SH.app); return SS_.getSheets().filter(function (x) { return x.getSheetId() === id; })[0] || null; }
+function pending_(c, all, map) {
+  const s = tabOf_(c.id, map), n = s ? s.getLastRow() : 0; if (!n || c.payOn === false) return false;
+  return s.getRange(1, 1, n, 3).getDisplayValues().some(function (r) {
+    const v = String(r[0]).toUpperCase(); if (!/^A-\d+$/.test(r[2]) || (v !== 'TRUE' && v !== 'FALSE')) return false;
+    const a = all.filter(function (x) { return x.id === r[2]; })[0]; return !!a && a.paid !== (v === 'TRUE');
+  });
+}
+function patch_(a) { // 바뀐 학생 한 줄만 바로 고쳐요. 위쪽 합계는 1분 안에 맞춰져요.
+  const s = tabOf_(a.course), n = s ? s.getLastRow() : 0; if (!n) return;
+  const v = s.getRange(1, 1, n, 3).getDisplayValues(); let i = v.length - 1; while (i >= 0 && v[i][2] !== a.id) i--;
+  if (i < 0 || !/^(TRUE|FALSE)$/i.test(v[i][0])) return;
+  s.getRange(i + 1, 1, 1, 2).setValues([[a.paid, a.payt]]); s.getRange(i + 1, 10).setValue(a.st);
+  s.getRange(i + 1, 1, 1, TW).setBackground(hue_(a));
 }
 function tabs_() { try { return JSON.parse(prop_().getProperty('TABS') || '{}'); } catch (e) { return {}; } }
 function tab_(c, map) {
@@ -344,12 +386,12 @@ function tab_(c, map) {
   let s = SS_.getSheets().filter(function (x) { return x.getSheetId() === map[c.id]; })[0];
   const base = c.name.replace(/[\[\]*?:\/\\']/g, ' ').trim() || '교육'; let n = base, i = 2;
   for (;;) { const o = SS_.getSheetByName(n); if (!o || (s && o.getSheetId() === s.getSheetId())) break; n = base + ' ' + i++; }
-  if (!s) { s = SS_.insertSheet(n); map[c.id] = s.getSheetId(); warn_(s, ['A1:A'], '앱이 자동으로 그리는 화면이에요. 맨 앞 체크칸만 눌러 주세요.'); [70, 80, 80, 90, 120, 120, 120, 130, 80, 80, 180, 130].forEach(function (w, k) { s.setColumnWidth(k + 1, w); }); }
+  if (!s) { s = SS_.insertSheet(n); map[c.id] = s.getSheetId(); warn_(s, ['A1:A'], '앱이 자동으로 그리는 화면이에요. 맨 앞 체크칸만 눌러 주세요.');}
   else if (s.getName() !== n) s.setName(n);
   return s;
 }
-function draw_(c, cfg, all, map) {
-  const s = tab_(c, map), A = all.filter(function (a) { return a.course === c.id; }), pay = c.payOn !== false, V = [], B = [], F = [], W = [], box = [];
+function draw_(c, cfg, all, map, wide) {
+  const isNew = !map[c.id], s = tab_(c, map), A = all.filter(function (a) { return a.course === c.id; }), pay = c.payOn !== false, V = [], B = [], F = [], W = [], box = [];
   const line = function (v, bg, bold, chk) {
     v = v.slice(); while (v.length < TW) v.push('');
     V.push(v.map(function (x) { return safe_(x); })); B.push(v.map(function () { return bg || HUE.no; })); W.push(v.map(function () { return bold ? 'bold' : 'normal'; }));
@@ -372,9 +414,10 @@ function draw_(c, cfg, all, map) {
     line([]);
     line([x.label + '  ' + x.date + '  ·  ' + L.length + '명'], HUE.sess, true);
     line(TH, HUE.head, true);
-    L.forEach(function (a) { line([pay ? a.paid : '', pay ? a.payt : '해당없음', a.id, a.name, a.tel, a.school, a.sel, a.addn, a.sum, a.st, a.memo, a.at], pay ? hue_(a) : HUE.no, false, pay); });
+    L.forEach(function (a) { line([pay ? a.paid : '', pay ? a.payt : '해당없음', a.id, a.name, a.tel, a.school, a.sel, a.addn, a.sum, a.st, a.pw, a.memo, a.at], pay ? hue_(a) : HUE.no, false, pay); });
   });
   const n = V.length; room_(s, n);
+  if (isNew || wide) [70, 80, 80, 90, 170, 120, 120, 130, 80, 80, 80, 180, 130].forEach(function (w, k) { s.setColumnWidth(k + 1, w); });
   const old = Math.max(s.getLastRow(), n), whole = s.getRange(1, 1, old, TW);
   whole.clearContent(); whole.clearDataValidations(); whole.setBackground(HUE.no);
   s.getRangeList(box).insertCheckboxes();
@@ -400,7 +443,7 @@ function onSheetEdit(e) {
   if (!cid || g.getColumn() !== 1) return;
   const r = lock_(function () {
     const w = editor_(e), h = g.getNumRows(), v = s.getRange(g.getRow(), 1, h, 3).getDisplayValues(), all = rows_(), done = [];
-    if (one && g.getRow() === 3) { dirty_(cid); sync_(); return { ok: true, msg: '새로 정리했어요.' }; }
+    if (one && g.getRow() === 3) { dirty_(cid); sync_(true); return { ok: true, msg: '새로 정리했어요.' }; }
     let miss = one && String(v[0][0]).toUpperCase() !== String(e.value).toUpperCase(); // 누르는 사이에 명단이 다시 그려진 경우
     if (!miss) v.forEach(function (x) {
       if (!/^A-\d+$/.test(x[2])) return;
@@ -408,7 +451,7 @@ function onSheetEdit(e) {
       if (!a) { miss = true; return; }
       if (a.paid !== to) { setPay_(a, to ? '입금확인' : '미확인', w); done.push(a.name + (to ? ' 입금확인' : ' 입금확인 해제')); }
     });
-    dirty_(cid); sync_();
+    if (miss) { dirty_(cid); sync_(true); }
     return { ok: true, msg: miss ? '그사이 명단이 바뀌었어요. 다시 확인하고 눌러 주세요.' : done.length > 3 ? done.length + '명 바꿨어요.' : done.join(', ') };
   });
   if (!r.ok) dirty_(cid);
@@ -448,11 +491,11 @@ function bankRun_(s, commit) {
   let k = 0, look = 0;
   if (commit) R.forEach(function (x, i) { // 화면에 초록으로 보였던 학생만 확정
     if (x.k !== 'ok') return;
-    if (old[i][1] === x.a.id && /^맞음/.test(old[i][0])) { setPay_(x.a, '입금확인', '입금내역 맞추기'); x.t = '입금확인 완료'; k++; }
+    if (old[i][1] === x.a.id && /^맞음/.test(old[i][0])) { setPay_(x.a, '입금확인', '입금내역 맞추기', true); x.t = '입금확인 완료'; k++; }
   });
   R.forEach(function (x) { if (x.k === 'bad' || x.k === 'said') look++; else if (!commit && x.k === 'ok') k++; });
   s.getRange(BK.row, 1, n, 3).setNumberFormat('@').setValues(R.map(function (x) { return [x.t, x.a ? x.a.id : '', x.a ? safe_(x.a.name) : '']; })).setBackgrounds(R.map(function (x) { const c = x.k ? HUE[x.k] : HUE.no; return [c, c, c]; }));
-  if (commit) { if (k) sync_(); return { ok: true, msg: k ? k + '명 입금확인했어요. 노랑·빨강은 교육 탭에서 직접 체크해 주세요.' : '확정할 초록 줄이 없어요. ① 맞춰 보기를 먼저 눌러 주세요.' }; }
+  if (commit) { if (k) sync_(true); return { ok: true, msg: k ? k + '명 입금확인했어요. 노랑·빨강은 교육 탭에서 직접 체크해 주세요.' : '확정할 초록 줄이 없어요. ① 맞춰 보기를 먼저 눌러 주세요.' }; }
   return { ok: true, msg: '맞음 ' + k + '건, 직접 볼 것 ' + look + '건이에요. 초록이 맞으면 ②를 눌러 주세요.' };
 }
 /* 한 줄씩 결과: ok 초록(이름+뒤 4자리+금액 일치) / said 노랑(사람이 확인) / bad 빨강(금액 다름, 중복) / gray 이미 확인됨 */
@@ -564,7 +607,7 @@ function seedCourse_() {
 
 /* ===== 작은 도구 ===== */
 function pub_(cfg, all) { const n = {}; all.forEach(function (a) { n[a.sess] = (n[a.sess] || 0) + 1; }); return { ok: true, ver: VER, courses: cfg.courses, closed: cfg.closed, rev: cfg.rev, counts: n, today: now_().slice(0, 10) }; }
-function adm_(w) { const cfg = readCfg_(), all = rows_(); return Object.assign(pub_(cfg, all), { who: w, apps: all.map(view_), cancels: cancels_().reverse().filter(function (a, i) { return i < 200 || a.refund === '확인 필요'; }) }); }
+function adm_(w) { const st = stamp_(), cfg = readCfg_(), all = rows_(); return Object.assign(pub_(cfg, all), { who: w, stamp: st, apps: all.map(view_), cancels: cancels_().reverse().filter(function (a, i) { return i < 200 || a.refund === '확인 필요'; }) }); }
 function view_(a) { return { id: a.id, at: a.at, sess: a.sess, label: a.label, name: a.name, tel: a.tel, pw: a.pw, school: a.school, email: a.email, sel: a.sel, memo: a.memo, add: a.add, addn: a.addn, amt: a.amt, fee: a.fee, paid: a.paid, said: a.said, course: a.course, st: a.st, hist: a.hist }; }
 function shut_(cfg, s, all) { return !!cfg.closed[s.id] || s.date.slice(0, 10) < now_().slice(0, 10) || all.filter(function (a) { return a.sess === s.id; }).length >= s.cap; }
 function no_(m, code) { return { ok: false, code: code || 'input', msg: m }; }
