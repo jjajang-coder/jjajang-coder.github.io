@@ -8,7 +8,7 @@
  * 암호와 개인정보는 이 코드에 적지 마세요.
  */
 const MAIL_TO = '';            // 요약 메일을 받을 주소. 비워 두면 안 보내요.
-const VER = '1.2.2';
+const VER = '1.2.3';
 const TZ = 'Asia/Seoul';
 const SH = { app: '접수', cancel: '취소', log: '기록', cfg: '설정(수정금지)', bank: '입금내역' };
 const LOGH = ['일시', '누가', '한 일', '대상', '전', '후'];
@@ -483,42 +483,67 @@ function editor_(e) {
 }
 
 /* ===== 입금내역 붙여넣기 ===== */
-const BK = { row: 4, col: 4, w: 15 }; // 붙여넣는 자리 D4부터 15칸
+const BK = { row: 4, max: 30, head: ['거래일시', '적요', '입금액', '잔액'] }; // A4부터 은행 화면 그대로 붙여 넣고, 결과는 그 오른쪽 옆에
+const RES = /^(맞음|입금확인 완료|직접 확인:|금액이 달라요|교육비가 0원|같은 학생 입금이|이미 입금확인된)/;
 function bankSetup_(ss) {
   const isNew = !ss.getSheetByName(SH.bank), s = isNew ? ss.insertSheet(SH.bank) : ss.getSheetByName(SH.bank);
-  if (isNew) { s.setFrozenRows(3); [320, 100, 90].forEach(function (w, i) { s.setColumnWidth(i + 1, w); }); }
-  s.getRange('A1:D2').clearDataValidations().clearContent();
-  s.getRange(1, 1, 2, 4).setValues([['쓰는 법', '', '', '① 아래 D4 칸에 은행 입금내역을 제목 줄까지 붙여 넣기   ② 맨 위 메뉴(도움말 옆) PNB PLUS → 입금 맞추기'],
-    ['초록 = 맞음   노랑·빨강 = 직접 확인', '', '', '노랑·빨강은 통장을 보고 교육 탭에서 직접 체크해 주세요.']]).setFontWeight('bold').setBackground(HUE.sess);
-  s.getRange(3, 1, 1, 3).setValues([['결과', '접수번호', '이름']]).setFontWeight('bold').setBackground(HUE.head);
+  if (!isNew && s.getRange(3, 1).getDisplayValues()[0][0] === '결과') { s.deleteColumns(1, 3); isNew_(s); } // 예전 모양이면 왼쪽 결과 칸을 없애 붙여 넣은 내용을 A열로 당김
+  if (isNew) isNew_(s);
+  s.getRange(1, 1, 3, s.getMaxColumns()).clearDataValidations().clearContent().setBackground(HUE.sess);
+  s.getRange(1, 1, 2, 1).setValues([['쓰는 법 : ① A4 칸에 은행 입금내역을 그대로 붙여 넣기  →  ② 맨 위 메뉴(도움말 옆) PNB PLUS → 입금 맞추기'], ['초록 = 맞음    노랑·빨강 = 통장을 보고 교육 탭에서 직접 체크    회색 = 이미 확인된 학생']]).setFontWeight('bold');
+  bankHead_(s, true, 0);
+}
+function isNew_(s) { s.setFrozenRows(3); [150, 180, 100, 110].forEach(function (w, i) { s.setColumnWidth(i + 1, w); }); }
+function bankHead_(s, preset, rc) {
+  s.getRange(3, 1, 1, s.getMaxColumns()).clearContent().setBackground(HUE.head).setFontWeight('bold');
+  if (preset) s.getRange(3, 1, 1, BK.head.length).setValues([BK.head]);
+  if (rc) { s.getRange(3, rc, 1, 3).setValues([['결과', '접수번호', '이름']]); [340, 100, 90].forEach(function (w, i) { s.setColumnWidth(rc + i, w); }); }
 }
 function bankClear_(s) {
-  const n = s.getMaxRows() - BK.row + 1; if (n < 1) return;
-  s.getRange(BK.row, 1, n, Math.max(s.getLastColumn(), BK.col + BK.w - 1)).clearContent().setBackground(HUE.no);
+  const n = s.getMaxRows() - BK.row + 1; if (n > 0) s.getRange(BK.row, 1, n, s.getMaxColumns()).clearContent().setBackground(HUE.no);
+  bankHead_(s, true, 0); isNew_(s);
 }
 function bankRun_(s, commit) {
-  const n = s.getLastRow() - BK.row + 1; if (n < 1) return no_('D4 칸에 입금내역을 먼저 붙여 넣어 주세요.');
-  const old = s.getRange(BK.row, 1, n, 3).getDisplayValues(), T = s.getRange(BK.row, BK.col, n, BK.w).getDisplayValues();
-  const R = match_(T, rows_(), readCfg_()); if (!R) return no_('제목 줄을 찾지 못했어요. "입금액"이 적힌 제목 줄까지 같이 붙여 넣어 주세요.');
-  const cnt = {}, ids = function (x) { return (x.L || []).map(function (a) { return a.id; }).join(', '); };
+  const n = s.getLastRow() - BK.row + 1; if (n < 1) return no_('A4 칸에 은행 입금내역을 먼저 붙여 넣어 주세요.');
+  const T = s.getRange(BK.row, 1, n, Math.min(s.getMaxColumns(), BK.max)).getDisplayValues();
+  const old = T.map(function (v) { // 지난번에 적은 결과는 떼어 내고 은행 내역만 남겨요
+    const i = v.findIndex(function (x, j) { return j >= BK.head.length && RES.test(x); }); if (i < 0) return ['', ''];
+    const o = [v[i], v[i + 1] || '']; for (let j = i; j < v.length && j < i + 3; j++) v[j] = ''; return o;
+  });
+  const pc = s.getRange(3, 1, 1, T[0].length).getDisplayValues()[0].indexOf('결과'); // 더 넓은 내역을 덮어 붙였을 때 옆에 남은 옛 접수번호·이름 지우기
+  if (pc >= 0) {
+    const hr = T.filter(function (r) { return r.some(function (v) { return /입금|맡기신|받은|받으신|거래금액/.test(v); }); })[0], free = T.every(function (r) { return !r[pc]; });
+    [pc + 1, pc + 2].forEach(function (j) { if (j < T[0].length && (free || (hr && !hr[j]))) T.forEach(function (r) { r[j] = ''; }); });
+  }
+  let w = BK.head.length; T.forEach(function (v) { for (let j = v.length; j > w; j--) if (String(v[j - 1]).trim()) { w = j; break; } });
+  if (w + 3 > s.getMaxColumns()) s.insertColumnsAfter(s.getMaxColumns(), w + 3 - s.getMaxColumns());
+  const M = match_(T, rows_(), readCfg_(), w); if (!M) return no_('어느 칸이 입금액인지 알 수 없어요. 은행의 제목 줄(입금액이 적힌 줄)까지 같이 붙여 넣어 주세요.');
+  const R = M.R, cnt = {}, ids = function (x) { return (x.L || []).map(function (a) { return a.id; }).join(', '); };
   let k = 0, look = 0, by = ''; try { by = ' (' + Session.getEffectiveUser().getEmail() + ')'; } catch (x) { /* 알 수 없으면 비워 둠 */ }
   if (commit) R.forEach(function (x, i) { // 화면에 초록으로 보였던 학생만 확정
     if (x.k !== 'ok') return;
     if (old[i][1] === ids(x) && /^맞음/.test(old[i][0])) { x.L.forEach(function (a) { setPay_(a, '입금확인', '입금 맞추기' + by, true); k++; }); x.t = x.t.replace('맞음', '입금확인 완료'); }
   });
   R.forEach(function (x) { if (x.k === 'bad' || x.k === 'said') look++; else if (!commit && x.k === 'ok') x.L.forEach(function (a) { k++; cnt[a.cname] = (cnt[a.cname] || 0) + 1; }); });
-  s.getRange(BK.row, 1, n, 3).setNumberFormat('@').setValues(R.map(function (x) { return [x.t, ids(x), x.L ? safe_(x.L[0].name) : '']; })).setBackgrounds(R.map(function (x) { const c = x.k ? HUE[x.k] : HUE.no; return [c, c, c]; }));
+  bankHead_(s, !M.own, w + 1);
+  if (s.getMaxColumns() > w + 3) s.getRange(BK.row, w + 4, n, s.getMaxColumns() - w - 3).clearContent().setBackground(HUE.no);
+  s.getRange(BK.row, w + 1, n, 3).setNumberFormat('@').setValues(R.map(function (x) { return [x.t, ids(x), x.L ? safe_(x.L[0].name) : '']; }));
+  s.getRange(BK.row, 1, n, w + 3).setBackgrounds(R.map(function (x) { return Array.from({ length: w + 3 }, function () { return x.k ? HUE[x.k] : HUE.no; }); }));
   if (commit) { if (k) sync_(true); return { ok: true, msg: k ? k + '건 입금확인했어요. 교육 탭과 앱에도 체크됐어요.' : '체크할 학생이 없어요. 다시 맞춰 봐 주세요.' }; }
   return { ok: true, k: k, look: look, by: cnt };
 }
 /* 한 줄씩 결과: ok 초록(이름+뒤 4자리+금액 일치) / said 노랑(사람이 확인) / bad 빨강(금액 다름, 중복) / gray 이미 확인됨 */
-function match_(T, all, cfg) {
+function match_(T, all, cfg, w) {
   const key = function (v) { return String(v).replace(/\s|\(.*?\)|\[.*?\]/g, ''); }, amt = function (v) { const t = String(v).replace(/[\s,₩원+]/g, ''); return /^-?\d+(\.0+)?$/.test(t) ? +t : 0; };
   let h = -1, col = -1;
   for (let i = 0; i < Math.min(T.length, 30) && h < 0; i++) [/^(입금|입금액|입금금액|맡기신금액|받으신금액|받은금액)$/, /^거래금액$/].forEach(function (re) {
     if (h < 0) { const j = T[i].findIndex(function (v) { return re.test(key(v)); }); if (j >= 0) { h = i; col = j; } }
   });
-  if (h < 0) return null;
+  const own = h >= 0;
+  if (!own) { // 제목 줄 없이 내용만 넣은 경우: 3번 줄 순서(거래일시·적요·입금액·잔액)로 읽어요. 칸이 더 많거나 출금 칸처럼 보이면 읽지 않아요.
+    if (w > BK.head.length || !T.some(function (r) { return amt(r[2]) > 0; }) || T.some(function (r) { return amt(r[1]) || (!amt(r[2]) && amt(r[3])); })) return null;
+    col = 2;
+  }
   const P = all.filter(function (a) { const c = cfg.courses.filter(function (x) { return x.id === a.course; })[0]; return c && c.payOn !== false; });
   P.forEach(function (a) {
     const nm = Array.from(a.name.replace(/\s/g, '')).map(function (x) { return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('\\s*'), d = dig_(a.tel).slice(-4);
@@ -526,7 +551,7 @@ function match_(T, all, cfg) {
     a.rn = new RegExp('(^|[^가-힣A-Za-z])' + nm + '(?![가-힣A-Za-z])');
   });
   const used = {};
-  return T.map(function (r, i) {
+  return { own: own, R: T.map(function (r, i) {
     const m = amt(r[col]);
     if (i <= h || m <= 0 || r.some(function (v) { return /^(출금|지급|이체출금)$/.test(key(v)); })) return { k: '', t: '' };
     const txt = r.filter(function (v, j) { return j !== col; }).map(String);
@@ -544,7 +569,7 @@ function match_(T, all, cfg) {
     const N = hit('rn').filter(function (a) { return !a.paid; });
     if (N.length) return { k: 'said', t: '직접 확인: 이름만 같아요 (' + N.slice(0, 5).map(function (a) { return at(a) + ' ' + a.id; }).join(', ') + ')' };
     return { k: 'said', t: '직접 확인: 맞는 신청을 못 찾았어요' };
-  });
+  }) };
 }
 
 /* ===== 무엇이 어떻게 바뀌었는지 (기록용) ===== */
