@@ -8,7 +8,8 @@
  * 암호와 개인정보는 이 코드에 적지 마세요.
  */
 const MAIL_TO = '';            // 요약 메일을 받을 주소. 비워 두면 안 보내요.
-const VER = '1.3.0';
+const VER = '1.3.1';
+const FIRST_CODE = '';          // 비워 두면 지금 암호 그대로. 적어 두면 setup 때 한 번만 이 암호로 바뀌어요.
 const TZ = 'Asia/Seoul';
 const SH = { app: '접수', cancel: '취소', log: '기록', cfg: '설정(수정금지)', bank: '입금내역' };
 const LOGH = ['일시', '누가', '한 일', '대상', '전', '후'];
@@ -40,6 +41,7 @@ function setup() {
   cs.hideSheet();
   if (!prop_().getProperty('REV')) writeCfg_({ courses: [seedCourse_()], closed: {} }, 1);
   if (!prop_().getProperty('CODE_OWNER')) makeCodes_();
+  if (FIRST_CODE && prop_().getProperty('FIRST') !== FIRST_CODE) { ['CODE_OWNER', 'CODE_PARTNER', 'FIRST'].forEach(function (k) { prop_().setProperty(k, FIRST_CODE); }); }
   [SH.app, SH.cancel, SH.log, SH.cfg].forEach(function (n) { warn_(ss.getSheetByName(n), null, '앱이 쓰는 원본이에요. 직접 고치지 말아 주세요.'); });
   ScriptApp.getProjectTriggers().forEach(function (t) { if (['onSheetEdit', 'onSheetOpen', 'syncTabs'].indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger('onSheetEdit').forSpreadsheet(ss).onEdit().create();
@@ -283,15 +285,17 @@ function saveCfg_(q, w) {
 
 /* ===== 권한 ===== */
 function who_(q) {
-  const k = String(q.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-  if (k.length >= 8) {
-    if (k === plain_(prop_().getProperty('CODE_OWNER'))) return '제작자';
-    if (k === plain_(prop_().getProperty('CODE_PARTNER'))) return '대표님';
+  const k = plain_(q.code), ca = CacheService.getScriptCache(), bad = (ca.get('ADMF') || '').split(',').filter(String);
+  if (bad.length >= 20) return ''; // 서로 다른 암호로 20번 틀리면 10분 동안 막아요 (같은 암호를 또 보낸 건 세지 않음)
+  if (k.length >= 5) {
+    const o = k === plain_(prop_().getProperty('CODE_OWNER')), p = k === plain_(prop_().getProperty('CODE_PARTNER'));
+    if (o || p) return o && p ? '관리자' : o ? '제작자' : '대표님'; // 암호를 같이 쓰면 누구인지 구분할 수 없어요
   }
+  const x = k.slice(0, 20) || '-'; if (bad.indexOf(x) < 0) ca.put('ADMF', bad.concat(x).join(','), 600);
   Utilities.sleep(700);
   return '';
 }
-function plain_(s) { return String(s || '').replace(/-/g, ''); }
+function plain_(s) { return String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
 function makeCodes_() {
   const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   ['CODE_OWNER', 'CODE_PARTNER'].forEach(function (k) {
@@ -530,7 +534,7 @@ function warn_(s, open, why) {
 /* 시트에서 누른 것 처리. 누가 눌러도 이 코드를 설치한 계정으로 실행돼요. */
 function onSheetOpen() { syncTabs(); }
 function onOpen() { // 시트 위쪽 메뉴(도움말 옆)
-  SpreadsheetApp.getUi().createMenu('💊 PNB PLUS').addItem('✅ 입금 맞추기', 'menuMatch').addItem('🧹 붙여 넣은 입금내역 비우기', 'menuClear').addSeparator().addItem('🔄 교육 명단 새로고침', 'menuSync').addToUi();
+  SpreadsheetApp.getUi().createMenu('💊 PNB PLUS').addItem('✅ 입금 맞추기', 'menuMatch').addItem('🧹 붙여 넣은 입금내역 비우기', 'menuClear').addSeparator().addItem('🔄 교육 명단 새로고침', 'menuSync').addItem('🔑 관리자 암호 바꾸기', 'menuCode').addToUi();
 }
 function menuMatch() {
   const ui = SpreadsheetApp.getUi(), s = sh_(SH.bank); go_(SH.bank);
@@ -548,6 +552,19 @@ function menuClear() {
 function menuSync() {
   const r = lock_(function () { dirty_('*'); sync_(true); return { ok: true }; });
   SpreadsheetApp.getUi().alert(r.ok ? '교육 명단을 새로 정리했어요.' : r.msg);
+}
+function menuCode() {
+  const ui = SpreadsheetApp.getUi(), set = [];
+  for (const x of [['CODE_OWNER', '제작자'], ['CODE_PARTNER', '대표님']]) {
+    const r = ui.prompt(x[1] + ' 암호 바꾸기', '새 암호를 적어 주세요. 영어와 숫자를 섞어 5글자 이상이에요. (대소문자는 구분하지 않아요)\n비워 두면 지금 암호를 그대로 써요.', ui.ButtonSet.OK_CANCEL);
+    if (r.getSelectedButton() !== ui.Button.OK) return ui.alert('바꾸지 않았어요.');
+    const v = r.getResponseText().trim().toUpperCase(); if (!v) continue;
+    if (!/^[A-Z0-9]{5,20}$/.test(v) || !/[A-Z]/.test(v) || !/\d/.test(v)) return ui.alert('영어와 숫자를 섞어 5글자 이상으로 적어 주세요. 바꾸지 않았어요.');
+    set.push([x, v]);
+  }
+  set.forEach(function (s) { prop_().setProperty(s[0][0], s[1]); });
+  if (set.length) { CacheService.getScriptCache().remove('ADMF'); logs_(set.map(function (s) { return ['시트에서', '관리자 암호 변경', s[0][1], '', '']; })); }
+  ui.alert(set.length ? set.map(function (s) { return s[0][1]; }).join(', ') + ' 암호를 바꿨어요. 예전 암호는 바로 막혀요.' : '바꾼 암호가 없어요.');
 }
 function go_(n) { const a = SpreadsheetApp.getActiveSpreadsheet(); a.setActiveSheet(a.getSheetByName(n)); }
 function onSheetEdit(e) {
@@ -781,7 +798,7 @@ function gone_(a) { return { id: a.id, at: a.at, cname: a.cname, label: a.label,
 function admGone_(a) { return Object.assign(gone_(a), { by: a.by, course: a.course, tel: a.tel, email: a.email, school: a.school, sel: a.sel, memo: a.memo, pw: a.pw, rmemo: a.rmemo, rby: a.rby }); }
 function shut_(cfg, s, all) { return !!cfg.closed[s.id] || s.date.slice(0, 10) < now_().slice(0, 10) || all.filter(function (a) { return a.sess === s.id; }).length >= s.cap; }
 function no_(m, code) { return { ok: false, code: code || 'input', msg: m }; }
-function bad_() { return no_('관리자 암호가 맞지 않아요.', 'admin'); }
+function bad_() { return no_((CacheService.getScriptCache().get('ADMF') || '').split(',').length >= 20 ? '관리자 암호를 여러 번 틀려 잠겼어요. 10분 뒤에 다시 시도해 주세요. 그동안 구글 시트는 쓸 수 있어요.' : '관리자 암호가 맞지 않아요.', 'admin'); }
 function dig_(t) { return String(t || '').replace(/\D/g, ''); }
 function fmtTel_(t) { return t.length === 11 ? t.replace(/(\d{3})(\d{4})(\d{4})/, '$1-$2-$3') : t.length === 10 && t.slice(0, 2) !== '02' ? t.replace(/(\d{3})(\d{3})(\d{4})/, '$1-$2-$3') : t; }
 function txt_(v, n) { return String(v === undefined || v === null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, n); }
