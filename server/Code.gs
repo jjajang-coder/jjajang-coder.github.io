@@ -8,7 +8,7 @@
  * 암호와 개인정보는 이 코드에 적지 마세요.
  */
 const MAIL_TO = '';            // 요약 메일을 받을 주소. 비워 두면 안 보내요.
-const VER = '1.2.3';
+const VER = '1.2.4';
 const TZ = 'Asia/Seoul';
 const SH = { app: '접수', cancel: '취소', log: '기록', cfg: '설정(수정금지)', bank: '입금내역' };
 const LOGH = ['일시', '누가', '한 일', '대상', '전', '후'];
@@ -434,7 +434,7 @@ function warn_(s, open, why) {
 /* 시트에서 누른 것 처리. 누가 눌러도 이 코드를 설치한 계정으로 실행돼요. */
 function onSheetOpen() { syncTabs(); }
 function onOpen() { // 시트 위쪽 메뉴(도움말 옆)
-  SpreadsheetApp.getUi().createMenu('PNB PLUS').addItem('입금 맞추기', 'menuMatch').addItem('붙여 넣은 입금내역 비우기', 'menuClear').addSeparator().addItem('교육 명단 새로고침', 'menuSync').addToUi();
+  SpreadsheetApp.getUi().createMenu('💊 PNB PLUS').addItem('✅ 입금 맞추기', 'menuMatch').addItem('🧹 붙여 넣은 입금내역 비우기', 'menuClear').addSeparator().addItem('🔄 교육 명단 새로고침', 'menuSync').addToUi();
 }
 function menuMatch() {
   const ui = SpreadsheetApp.getUi(), s = sh_(SH.bank); go_(SH.bank);
@@ -490,7 +490,7 @@ function bankSetup_(ss) {
   if (!isNew && s.getRange(3, 1).getDisplayValues()[0][0] === '결과') { s.deleteColumns(1, 3); isNew_(s); } // 예전 모양이면 왼쪽 결과 칸을 없애 붙여 넣은 내용을 A열로 당김
   if (isNew) isNew_(s);
   s.getRange(1, 1, 3, s.getMaxColumns()).clearDataValidations().clearContent().setBackground(HUE.sess);
-  s.getRange(1, 1, 2, 1).setValues([['쓰는 법 : ① A4 칸에 은행 입금내역을 그대로 붙여 넣기  →  ② 맨 위 메뉴(도움말 옆) PNB PLUS → 입금 맞추기'], ['초록 = 맞음    노랑·빨강 = 통장을 보고 교육 탭에서 직접 체크    회색 = 이미 확인된 학생']]).setFontWeight('bold');
+  s.getRange(1, 1, 2, 1).setValues([['쓰는 법 : ① A4 칸에 은행 입금내역을 그대로 붙여 넣기  →  ② 맨 위 메뉴(도움말 옆) 💊 PNB PLUS → 입금 맞추기'], ['초록 = 맞음    노랑·빨강 = 통장을 보고 교육 탭에서 직접 체크    회색 = 이미 확인된 학생']]).setFontWeight('bold');
   bankHead_(s, true, 0);
 }
 function isNew_(s) { s.setFrozenRows(3); [150, 180, 100, 110].forEach(function (w, i) { s.setColumnWidth(i + 1, w); }); }
