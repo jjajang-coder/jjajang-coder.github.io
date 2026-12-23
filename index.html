@@ -289,8 +289,7 @@ function brand(){return '<div class="brand"><div class="mk">'+lg()+'</div><div>'
 let ITEMS=[];const IDX={};
 const ID_MAP={glucosamine:'glucosamine-sulfate-crystallized',gliclazide:'gliclazide',glycyrrhizinate:'dipotassium-glycyrrhizinate'};
 const nid=id=>ID_MAP[id]||id;
-const APP_VER='1.0.1',DB_DATE='2026-12-15';
-const CHANGES=[['v1.0.1','2026-12-23','교육 시작 뒤 학생 변경·취소 막기, 관리자 화면에 취소 목록과 환불 확인 표시, 접수 인원보다 적은 정원 저장 막기, 신청 대상 교육 삭제 막기, 휴대폰 번호와 만 14세 이상 확인, 신청이 몰릴 때 자동 재시도'],['v1.0.0','2026-12-23','교육 신청을 접수 서버(구글 시트)에 저장하도록 변경, 정원 초과·중복 신청 방지, 관리자 암호를 서버에서 확인, 접수 목록 엑셀 저장, 개인정보 동의 문구 정리. 시연용 문구와 샘플 내용은 삭제'],['v0.12.2','2026-12-23','홈 카드의 아이보리 배경을 흰색으로 변경, 홈·상단 글자를 새 로고 글자로 통일, 휴대폰 홈 화면 아이콘 추가'],['v0.12.1','2026-12-23','로고를 새 이미지로 변경(시작 화면·상단·홈)'],['v0.12.0','2026-12-22','약전 메뉴에 GMP 용어집 추가: 의약품 30개·화장품 32개, 용어·초성·뜻으로 찾기, 용어마다 법령 조항 표시(전부 미검수)'],['v0.11.0','2026-12-22','하루짜리 차수(날짜 1일) 표시 지원, 교육별 입금 안내 사용 ON/OFF, 교육별 신청 대상 제한(다른 교육 신청자만) 추가'],['v0.10.0','2026-12-17','교육을 여러 개 운영할 수 있게 변경: 교육 목록 → 교육별 신청, 관리자 화면에서 교육마다 이름·공개·신청 방식(바로 확정/승인 후 확정/안내만)·입력 항목·차수·할인·공지·입금 계좌와 교육비를 따로 설정, 내 신청에서 교육별로 확인'],['v0.9.0','2026-12-17','관리자 화면에서 차수를 추가·수정·삭제할 수 있게 변경(날짜·시간·정원·마감), 접수 목록에서 연락처·비밀번호를 기본으로 보이게 하고 이름·연락처로 찾기 추가'],['v0.8.3','2026-12-17','관리자 암호 초기값을 123456으로 변경(시연용)'],['v0.8.2','2026-12-17','신청 정보 항목 이름을 더 크고 굵게 바꾸고 구분선 추가, 교육 선발 학교 문구 정리'],['v0.8.1','2026-12-17','교육 선발 학교를 "본인 소속 학교와 같아요" 체크박스(기본 체크)로 변경, 입금자명을 "이름+연락처 뒤 4자리"로 안내, 입금 상태 문구를 "입금 확인 전"으로 변경'],['v0.8.0','2026-12-17','교육 신청에 이메일·소속(본인 학교/교육 선발 학교) 추가, 입금 안내(계좌·금액) 카드 추가, 차수 변경 전 확인 단계 추가, 관리자 화면에 ⑤ 입금 설정과 입금 확인 표시 추가'],['v0.7.0','2026-12-17','관리자 화면을 화면 맨 아래 "관리자" 입구로 옮기고 암호로 열도록 변경(시연용), 신청 비밀번호에 연락처 뒤 4자리 자동 입력과 안내·경고 문구 추가'],['v0.6.1','2026-12-16','공지에서 "가까운 차수" 줄 제거'],['v0.6.0','2026-12-16','대표님 화면에 공지 편집(④)과 할인혜택 ON/OFF·금액 편집(③) 추가, 공지에 수정일 표시, 할인 꺼지면 신청칸·공지 혜택 줄 함께 숨김'],['v0.5.0','2026-12-16','교육 신청에 비밀번호(숫자 4자리) 추가, 연락처+비밀번호 로그인으로 내 신청 확인·차수 변경·취소, 5회 오류 시 10분 잠금, 변경 이력 기록'],['v0.4.1','2026-12-16','교육 신청 상단에 공지 카드 추가, 차수 선택을 드롭다운으로 변경, 교육명을 GTC 교육으로 변경'],['v0.4.0','2026-12-16','교육 신청에 추가 교육(미생물·GMP 이론) 결합 할인 신청칸과 금액 표시 추가 (결제는 앱 밖, 금액은 샘플)'],['v0.3.2','2026-12-16','교육 샘플 차수를 주말 1박 2일 10차수로 변경 (12-19 ~ 2027-02-28, 설 연휴 주말 제외, 차수당 정원 20명)'],['v0.3.1','2026-12-16','교육 샘플 차수를 10차수로 확장 (12-16 ~ 2027-02-17, 매주 수 19:00–21:00)'],['v0.3.0','2026-12-15','LC·GC·TLC 조작조건을 표로 정리, 앱·DB 버전 표시, 검수 현황 표시'],['v0.2.0','2026-12-15','약전 제13개정 의약품각조 2,092품목 연결 (전부 미검수)'],['v0.1.0','2026-12-12','시연판: 3품목, 교육 신청, 계산기, 내 메소드, 트러블슈팅']];
+const APP_VER='1.0.2';
 const byId=id=>IDX[nid(id)];
 const CACHE={};
 async function loadIdx(){
@@ -421,7 +420,7 @@ function route(){
  else if(base==='methods')v.innerHTML=methodsView();
  else if(base==='calc')v.innerHTML=calcView();
  else if(base==='apply')v.innerHTML=applyView();
- else if(base==='admin')v.innerHTML=ADM?`<a class="back" href="#apply">‹ 교육 신청으로</a><h1>접수 관리</h1><p class="sub">${esc(ADM.who)} 접속 중</p><div class="row" style="margin-bottom:8px"><button class="btn s" onclick="admReload(this)">새로고침</button><button class="btn s" onclick="admLock()">관리자 잠그기</button></div>${adminView()}`:admGate();
+ else if(base==='admin')v.innerHTML=ADM?`<a class="back" href="#apply">‹ 교육 신청으로</a><h1>접수 관리</h1><p class="sub">${esc(ADM.who)} 접속 중 · v${APP_VER}</p><div class="row" style="margin-bottom:8px"><button class="btn s" onclick="admReload(this)">새로고침</button><button class="btn s" onclick="admLock()">관리자 잠그기</button></div>${adminView()}`:admGate();
  else if(base==='history')v.innerHTML=historyView();
  else if(base==='terms'){v.innerHTML=termsView();loadTerms()}
  else if(base==='search')v.innerHTML=searchView();
@@ -459,7 +458,7 @@ function homeView(){
  return `<div class="hero"><div class="hl">${lg()}</div><div class="k" style="margin:0 0 8px -2px">${wm(120)}</div><h1>약전을<br>내 손안에</h1>
 </div>
  <div id="hnext">${homeNext()}</div>
- <a class="card navy" href="#history" style="display:block;margin-top:14px"><div class="bar"><i style="background:#C24A35"></i><i style="background:#E3BC4B"></i><i style="background:#2F7F70"></i></div><div class="l" style="margin-top:4px">적용 중인 약전</div><div style="font-size:18px;font-weight:700">대한민국약전</div><div class="l">식약처 고시 제2026-44호 · 2026.6.29 · 개정 이력 보기 ›</div><div class="l" style="margin-top:4px">앱 v${APP_VER} · 약전 DB ${DB_DATE} · ${ITEMS.length.toLocaleString()}품목</div></a>`
+ <a class="card navy" href="#history" style="display:block;margin-top:14px"><div class="bar"><i style="background:#C24A35"></i><i style="background:#E3BC4B"></i><i style="background:#2F7F70"></i></div><div class="l" style="margin-top:4px">적용 중인 약전</div><div style="font-size:18px;font-weight:700">대한민국약전</div><div class="l">식약처 고시 제2026-44호 · 2026.6.29</div><div class="l">개정 이력 보기 ›</div></a>`
 }
 let favs=store.get('pnb_fav',['glucosamine','gliclazide','glycyrrhizinate']).map(nid),showAll=false,typef='전체',lim=100;
 function toggleFav(id){favs=favs.includes(id)?favs.filter(x=>x!==id):favs.concat(id);store.set('pnb_fav',favs);if((location.hash||'').startsWith('#card-'))route();else renderList()}
@@ -573,7 +572,7 @@ function cardView(it){
  <p class="src">원문 · 대한민국약전 ${esc(it.cl)} · ${[pgS(it.pg),pgP(it.pg)].filter(Boolean).join(' · ')}</p>
  <p class="note" style="margin-top:10px">미검수 자료예요. 원문을 자동으로 옮긴 것이라 기호·수식·표가 틀릴 수 있어요. 시험에 쓰기 전에 식약처 고시 원문과 꼭 대조하세요.</p>`
 }
-function report(id){const it=byId(id);modal(`<h2>오류 신고</h2><p class="note">품목·항목·버전이 자동으로 들어가요. 내용만 적고 복사해서 보내 주세요.</p><textarea id="tx" rows="7">[약전 시험법 오류 신고]\n품목: ${it.ko} (${it.en})\n항목: ${({purity:'순도시험',ident:'확인시험',assay:'정량법',other:'기타',info:'기본정보'})[cardTab]}\n기준: 대한민국약전 고시 제2026-44호\n앱: v${APP_VER} · DB ${DB_DATE}\n내용: </textarea><div class="row" style="margin-top:10px"><button class="btn p" onclick="copyTxt('tx',this)">복사</button><button class="btn" onclick="closeM()">닫기</button></div>`)}
+function report(id){const it=byId(id);modal(`<h2>오류 신고</h2><p class="note">품목·항목·버전이 자동으로 들어가요. 내용만 적고 복사해서 보내 주세요.</p><textarea id="tx" rows="7">[약전 시험법 오류 신고]\n품목: ${it.ko} (${it.en})\n항목: ${({purity:'순도시험',ident:'확인시험',assay:'정량법',other:'기타',info:'기본정보'})[cardTab]}\n기준: 대한민국약전 고시 제2026-44호\n내용: </textarea><div class="row" style="margin-top:10px"><button class="btn p" onclick="copyTxt('tx',this)">복사</button><button class="btn" onclick="closeM()">닫기</button></div>`)}
 
 /* ---------- 내 메소드 ---------- */
 const TECH=['HPLC','UV','TLC','적정','GC','기타'];
@@ -909,23 +908,19 @@ function adminView(){
 function toggleClose(id){CLOSED=Object.assign({},CLOSED);if(CLOSED[id])delete CLOSED[id];else CLOSED[id]=true;saveC();route()}
 /* ---------- 개정 이력 ---------- */
 const NOTICES=[['제2025-18호','2025.3.27'],['제2023-75호','2023.12.13'],['제2023-40호','2023.6.9'],['제2023-2호','2023.1.12'],['제2022-73호','2022.10.12'],['제2022-36호','2022.5.10'],['제2022-10호','2022.2.15'],['제2021-101호','2021.12.2'],['제2021-61호','2021.7.15'],['제2021-18호','2021.3.10'],['제2020-88호','2020.9.17']];
-let upd='';
 function historyView(){
  return `<h1>개정 이력</h1><p class="sub">이 기기에 설치된 약전 DB 기준</p>
  <div class="card navy"><div class="bar"><i style="background:#C24A35"></i><i style="background:#E3BC4B"></i><i style="background:#2F7F70"></i></div>
  <div class="row" style="justify-content:space-between;margin-top:4px"><span class="l">내 기기 DB</span><span class="tag">최신 상태</span></div>
  <div style="font-size:20px;font-weight:700">현행 약전</div><div class="l">고시 제2026-44호 · 2026.6.29</div>
  <div class="l" style="margin-top:4px">수록 품목 ${ITEMS.length.toLocaleString()}개 (미검수 자료)</div>
- <div class="l">검수완료 ${ITEMS.filter(x=>x.u).length.toLocaleString()} · 미검수 ${ITEMS.filter(x=>!x.u).length.toLocaleString()}</div>
- <button class="btn s" style="margin-top:10px;background:transparent;color:#fff;border-color:#C9D0EE" onclick="upd='확인했어요 · 지금 최신 DB예요 ('+now()+')';route()">업데이트 확인</button><div class="l" style="margin-top:6px">${esc(upd)}</div></div>
- <div class="card"><b>앱 버전 v${APP_VER}</b><div class="note" style="margin-bottom:6px">약전 DB ${DB_DATE} 기준</div>${CHANGES.map(([v,d,t])=>`<div style="margin-top:8px"><b>${v}</b> <span class="note">${d}</span><div style="font-size:14px">${esc(t)}</div></div>`).join('')}</div>
+ <div class="l">검수완료 ${ITEMS.filter(x=>x.u).length.toLocaleString()} · 미검수 ${ITEMS.filter(x=>!x.u).length.toLocaleString()}</div></div>
  <div class="card"><b>시행일</b><div style="font-size:14px">고시 후 3개월이 경과한 날부터 시행합니다. 다만 별표 4의 오매·초과, 별표 5의 생약시험법, 별표 6의 표준생약 확립법 및 한약(생약) 유전자 분석법은 고시한 날부터 시행합니다. <span class="note">(고시 부칙 제1조 · 정확한 일자는 원문 확인)</span></div></div>
  <h2 style="margin-top:14px">누적 이력 (개정 고시)</h2>
  <div class="tl"><div class="it cur"><b>현행 약전 · 고시 제2026-44호</b> <span class="tag">적용 중</span><div class="note">2026.6.29 · 전부개정. 보도 기준 주요 변경: PDG 국제조화 반영, 단위용량 제제 질량편차시험법과 좌제 붕해시험법을 분리·신설</div></div>
  ${NOTICES.map(n=>`<div class="it"><b>개정 고시 ${n[0]}</b><div class="note">${n[1]}</div></div>`).join('')}
  <div class="it"><b>제12개정 · 고시 제2019-102호</b> <span class="tag n">이전 버전 보관</span><div class="note">2019.11.6 (보도 기준 제12개정)</div></div></div>
- <p class="note">개정 고시 번호와 일자는 고시 본문의 개정 이력 표를 옮긴 거예요. 품목별 변경 목록은 다음 버전에서 제공합니다.</p>
- <div class="card" style="margin-top:12px"><b>업데이트 방식</b><div style="font-size:14px">이 페이지를 새로 열면 항상 최신 버전이 열려요. 바뀐 내용은 이 화면에 쌓여요.</div></div>`
+ <p class="note">개정 고시 번호와 일자는 고시 본문의 개정 이력 표를 옮긴 거예요. 품목별 변경 목록은 다음 버전에서 제공합니다.</p>`
 }
 document.getElementById('slogo').innerHTML=lg();document.getElementById('swm').innerHTML=wm(230);
 document.getElementById('top').innerHTML='<a href="#home" class="tb"><span class="mk">'+lg()+'</span>'+wm(108)+'</a><button class="fsb" onclick="fsModal()" aria-label="글자 크기">가<small>가</small></button>';
