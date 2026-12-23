@@ -1,16 +1,18 @@
 /**
  * PNB PLUS 교육 접수 서버 (Google Apps Script)
  * 구글 시트에 붙여 쓰는 코드예요. 설치 순서는 안내서를 보세요.
- *  - setup      : 처음 한 번 실행. 시트와 관리자 암호 2개를 만들어요.
+ *  - setup      : 처음 한 번, 그리고 이 코드를 새로 붙여 넣었을 때마다 실행. 쌓인 접수와 암호는 그대로예요.
  *  - showCodes  : 관리자 암호를 다시 보여줘요. (실행 로그)
  *  - resetCodes : 관리자 암호를 새로 만들어요. 예전 암호는 바로 막혀요.
  *  - mailOn / mailOff : 새 접수 요약 메일(하루 한 번)을 켜고 꺼요.
  * 암호와 개인정보는 이 코드에 적지 마세요.
  */
 const MAIL_TO = '';            // 요약 메일을 받을 주소. 비워 두면 안 보내요.
-const VER = '1.0.1';
+const VER = '1.1.0';
 const TZ = 'Asia/Seoul';
-const SH = { app: '접수', cancel: '취소', log: '기록', cfg: '설정(수정금지)' };
+const SH = { app: '접수', cancel: '취소', log: '기록', cfg: '설정(수정금지)', bank: '입금내역' };
+const LOGH = ['일시', '누가', '한 일', '대상', '전', '후'];
+const SAID = '입금 알림'; // 학생이 "입금했어요"를 누른 상태. 확정은 운영자가 해요.
 const COLS = ['접수번호', '접수일시', '교육', '차수', '이름', '연락처', '이메일', '비밀번호', '본인 학교', '선발 학교', '비고',
   '추가 교육', '교육비', '추가 금액', '합계', '입금 상태', '접수 상태', '변경 이력', '동의 일시', '교육ID', '차수ID', '추가ID', '이력'];
 const C = { id: 0, at: 1, cname: 2, label: 3, name: 4, tel: 5, email: 6, pw: 7, school: 8, sel: 9, memo: 10, addn: 11, fee: 12, amt: 13,
@@ -28,11 +30,18 @@ function setup() {
     const s = sheet_(ss, n, COLS.concat(extra));
     s.hideColumns(C.course + 1, 4);
   });
-  sheet_(ss, SH.log, ['일시', '누가', '한 일', '대상']);
+  sheet_(ss, SH.log, LOGH);
+  bankSetup_(ss);
   const cs = ss.getSheetByName(SH.cfg) || ss.insertSheet(SH.cfg);
   cs.hideSheet();
   if (!prop_().getProperty('REV')) writeCfg_({ courses: [seedCourse_()], closed: {} }, 1);
   if (!prop_().getProperty('CODE_OWNER')) makeCodes_();
+  [SH.app, SH.cancel, SH.log, SH.cfg].forEach(function (n) { warn_(ss.getSheetByName(n), null, '앱이 쓰는 원본이에요. 직접 고치지 말아 주세요.'); });
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (['onSheetEdit', 'onSheetOpen', 'syncTabs'].indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('onSheetEdit').forSpreadsheet(ss).onEdit().create();
+  ScriptApp.newTrigger('onSheetOpen').forSpreadsheet(ss).onOpen().create();
+  ScriptApp.newTrigger('syncTabs').timeBased().everyMinutes(5).create();
+  dirty_('*'); syncTabs();
   showCodes();
 }
 function showCodes() {
@@ -98,14 +107,24 @@ const ACT = {
       return mine_(q);
     });
   },
+  said: function (q) { // 학생이 누르는 "입금했어요". 입금확인은 아니에요.
+    return lock_(function () {
+      const a = auth_(q); if (!a.ok) return a;
+      const x = a.mine.filter(function (y) { return y.id === q.id; })[0]; if (!x) return no_('신청 내역을 찾지 못했어요.');
+      const c = readCfg_().courses.filter(function (y) { return y.id === x.course; })[0];
+      if (!c || c.payOn === false) return no_('입금이 필요 없는 교육이에요.');
+      if (!x.paid && x.said !== !!q.v) setPay_(x, q.v ? SAID : '미확인', '학생');
+      return mine_(q);
+    });
+  },
   admin: function (q) { const w = who_(q); return w ? adm_(w) : bad_(); },
   saveCfg: function (q) { const w = who_(q); return w ? lock_(function () { return saveCfg_(q, w); }) : bad_(); },
   setApp: function (q) {
     const w = who_(q); if (!w) return bad_();
     return lock_(function () {
       const a = find_(q.id); if (!a) return no_('접수를 찾지 못했어요. 새로고침해 주세요.');
-      if (q.k === 'paid') { a.paid = !!q.v; cell_(a, C.paid, a.paid ? '입금확인' : '미확인'); log_(w, a.paid ? '입금확인' : '입금확인 해제', a.id); }
-      else if (q.k === 'st') { a.st = q.v === '승인 대기' ? '승인 대기' : '확정'; cell_(a, C.st, a.st); log_(w, a.st, a.id); }
+      if (q.k === 'paid') { if (a.paid !== !!q.v) setPay_(a, q.v ? '입금확인' : '미확인', w); }
+      else if (q.k === 'st') { const b = a.st; a.st = q.v === '승인 대기' ? '승인 대기' : '확정'; cell_(a, C.st, a.st); log_(w, '접수 상태', a.id, b, a.st); dirty_(a.course); }
       else return no_('바꿀 수 없는 항목이에요.');
       return { ok: true };
     });
@@ -115,7 +134,7 @@ const ACT = {
     return lock_(function () {
       const s = sh_(SH.cancel), a = cancels_().filter(function (x) { return x.id === q.id; })[0]; if (!a || !a.refund) return no_('취소 내역을 찾지 못했어요.');
       s.getRange(a.row, COLS.length + 3).setNumberFormat('@').setValue(q.v ? '처리 완료' : '확인 필요');
-      log_(w, q.v ? '환불 처리 완료' : '환불 처리 되돌림', a.id);
+      log_(w, '환불', a.id, a.refund, q.v ? '처리 완료' : '확인 필요');
       return { ok: true };
     });
   },
@@ -159,6 +178,7 @@ function apply_(q) {
     paid: '미확인', st: c.mode === 'approve' ? '승인 대기' : '확정', histt: '', agree: t, course: c.id, sess: s.id, add: adds.map(function (x) { return x.id; }).join(','), hist: '[]' };
   const sh = sh_(SH.app);
   put_(sh, sh.getLastRow() + 1, Object.keys(C).map(function (k) { return a[k]; }));
+  dirty_(c.id);
   SpreadsheetApp.flush();
   const r = rows_();
   return Object.assign(pub_(cfg, r), { id: a.id, apps: r.filter(function (x) { return dig_(x.tel) === tel && x.pw === pw; }).map(view_) });
@@ -174,6 +194,7 @@ function change_(q) {
   const to = s.label + ' ' + s.date, h = x.hist.concat([{ at: now_(), from: x.label, to: to }]);
   cell_(x, C.label, to); cell_(x, C.sess, String(s.id)); cell_(x, C.hist, JSON.stringify(h));
   cell_(x, C.histt, h.map(function (y) { return y.at + ' ' + y.from + ' → ' + y.to; }).join('\n'));
+  log_('학생', '차수 변경', x.id, x.label, to); dirty_(x.course);
   SpreadsheetApp.flush();
   return mine_(q);
 }
@@ -202,7 +223,8 @@ function saveCfg_(q, w) {
     if (a.label !== l) cell_(a, C.label, l);
     if (a.cname !== x.c.name) cell_(a, C.cname, x.c.name);
   });
-  log_(w, '설정 저장', '');
+  logs_(diff_(cur, next).map(function (d) { return [w].concat(d); }));
+  dirty_('*');
   SpreadsheetApp.flush();
   return { ok: true, rev: cur.rev + 1 };
 }
@@ -267,7 +289,7 @@ function rows_() {
   return s.getRange(2, 1, n, COLS.length).getDisplayValues().map(function (r, i) {
     const a = { row: i + 2 }; Object.keys(C).forEach(function (k) { a[k] = r[C[k]]; });
     NUM.forEach(function (j) { const k = Object.keys(C)[j]; a[k] = +String(a[k]).replace(/[^\d.-]/g, '') || 0; });
-    a.sess = +a.sess; a.paid = a.paid === '입금확인'; a.pw = ('000' + a.pw).slice(-4); a.add = a.add ? a.add.split(',') : [];
+    a.sess = +a.sess; a.payt = a.paid || '미확인'; a.said = a.paid === SAID; a.paid = a.paid === '입금확인'; a.pw = ('000' + a.pw).slice(-4); a.add = a.add ? a.add.split(',') : [];
     try { a.hist = JSON.parse(a.hist || '[]'); } catch (e) { a.hist = []; }
     return a;
   }).filter(function (a) { return /^A-\d+$/.test(a.id); });
@@ -276,8 +298,8 @@ function find_(id) { return rows_().filter(function (a) { return a.id === id; })
 function drop_(a, w) {
   const s = sh_(SH.app), v = s.getRange(a.row, 1, 1, COLS.length).getDisplayValues()[0];
   NUM.forEach(function (j) { v[j] = +String(v[j]).replace(/[^\d.-]/g, '') || 0; });
-  const cs = sh_(SH.cancel); put_(cs, cs.getLastRow() + 1, v.concat([now_(), w, a.paid ? '확인 필요' : '']));
-  s.deleteRow(a.row); log_(w, '신청 취소', a.id); SpreadsheetApp.flush();
+  const cs = sh_(SH.cancel); put_(cs, cs.getLastRow() + 1, v.concat([now_(), w, a.paid || a.said ? '확인 필요' : '']));
+  s.deleteRow(a.row); log_(w, '신청 취소', a.id, a.label, '취소'); dirty_(a.course); SpreadsheetApp.flush();
 }
 function cancels_() {
   const s = sh_(SH.cancel), n = s.getLastRow() - 1, L = COLS.length; if (n < 1) return [];
@@ -285,7 +307,212 @@ function cancels_() {
     return { row: i + 2, id: r[C.id], course: r[C.course], cname: r[C.cname], label: r[C.label], name: r[C.name], tel: r[C.tel], sum: +String(r[C.sum]).replace(/[^\d.-]/g, '') || 0, at: r[L], by: r[L + 1], refund: r[L + 2] };
   }).filter(function (a) { return /^A-\d+$/.test(a.id); });
 }
-function log_(w, what, id) { const s = sh_(SH.log); room_(s, s.getLastRow() + 1); s.getRange(s.getLastRow() + 1, 1, 1, 4).setNumberFormat('@').setValues([[now_(), w, what, id]]); }
+function log_(w, what, id, from, to) { logs_([[w, what, id, from || '', to || '']]); }
+function logs_(L) { // [누가, 한 일, 대상, 전, 후]
+  if (!L.length) return;
+  const s = sh_(SH.log), n = s.getLastRow() + 1, t = now_(); room_(s, n + L.length - 1);
+  s.getRange(n, 1, L.length, LOGH.length).setNumberFormat('@').setValues(L.map(function (r) { return [t].concat(r.map(function (v) { return safe_(String(v)); })); }));
+}
+function setPay_(a, v, w) { // 입금 상태는 여기 한 곳에서만 바꿔요
+  const b = a.payt; a.payt = v; a.paid = v === '입금확인'; a.said = v === SAID;
+  cell_(a, C.paid, v); log_(w, '입금 상태', a.id, b, v); dirty_(a.course);
+}
+
+/* ===== 교육별 시트 (보기 + 입금 체크) =====
+   원본은 "접수" 탭이에요. 교육별 탭은 원본을 보기 좋게 다시 그린 것이라 언제든 새로 만들 수 있어요. */
+const HUE = { no: '#FFFFFF', said: '#FFF2CC', ok: '#D9EAD3', bad: '#F4CCCC', gray: '#EFEFEF', head: '#E8EBF5', title: '#1B2559', sess: '#D5DBEF' };
+const TW = 12, TH = ['입금확인', '입금 상태', '접수번호', '이름', '연락처', '본인 학교', '선발 학교', '추가 교육', '합계', '접수 상태', '비고', '접수일시'];
+function dirty_(id) {
+  const d = prop_().getProperty('DIRTY') || '';
+  if (d !== '*' && d.split(',').indexOf(id) < 0) prop_().setProperty('DIRTY', id === '*' ? '*' : d ? d + ',' + id : id);
+}
+function syncTabs() { // 바뀐 교육만 다시 그려요 (5분마다, 시트를 열 때, 체크했을 때)
+  if (!prop_().getProperty('DIRTY')) return;
+  return lock_(sync_);
+}
+function sync_() {
+  const d = prop_().getProperty('DIRTY') || ''; if (!d) return;
+  const cfg = readCfg_(), all = rows_(), map = tabs_(), want = d.split(',');
+  cfg.courses.forEach(function (c) { if (d === '*' || want.indexOf(c.id) >= 0) draw_(c, cfg, all, map); });
+  Object.keys(map).forEach(function (k) { if (!cfg.courses.some(function (c) { return c.id === k; })) delete map[k]; });
+  prop_().setProperty('TABS', JSON.stringify(map));
+  prop_().setProperty('DIRTY', '');
+}
+function tabs_() { try { return JSON.parse(prop_().getProperty('TABS') || '{}'); } catch (e) { return {}; } }
+function tab_(c, map) {
+  sh_(SH.app);
+  let s = SS_.getSheets().filter(function (x) { return x.getSheetId() === map[c.id]; })[0];
+  const base = c.name.replace(/[\[\]*?:\/\\']/g, ' ').trim() || '교육'; let n = base, i = 2;
+  for (;;) { const o = SS_.getSheetByName(n); if (!o || (s && o.getSheetId() === s.getSheetId())) break; n = base + ' ' + i++; }
+  if (!s) { s = SS_.insertSheet(n); map[c.id] = s.getSheetId(); warn_(s, ['A1:A'], '앱이 자동으로 그리는 화면이에요. 맨 앞 체크칸만 눌러 주세요.'); [70, 80, 80, 90, 120, 120, 120, 130, 80, 80, 180, 130].forEach(function (w, k) { s.setColumnWidth(k + 1, w); }); }
+  else if (s.getName() !== n) s.setName(n);
+  return s;
+}
+function draw_(c, cfg, all, map) {
+  const s = tab_(c, map), A = all.filter(function (a) { return a.course === c.id; }), pay = c.payOn !== false, V = [], B = [], F = [], W = [], box = [];
+  const line = function (v, bg, bold, chk) {
+    v = v.slice(); while (v.length < TW) v.push('');
+    V.push(v.map(function (x) { return safe_(x); })); B.push(v.map(function () { return bg || HUE.no; })); W.push(v.map(function () { return bold ? 'bold' : 'normal'; }));
+    F.push(v.map(function (x, i) { return typeof x === 'number' ? '#,##0' : i === 0 && chk ? 'General' : '@'; }));
+    if (chk) box.push('A' + V.length);
+  };
+  const cap = c.sessions.reduce(function (m, x) { return m + x.cap; }, 0), num = function (L, k) { return L.filter(function (a) { return k ? a[k] : !a.paid && !a.said; }).length; };
+  const fee = +(c.pay && c.pay.fee) || 0;
+  line([c.name], HUE.sess, true);
+  line(['', c.on === false ? '비공개' : '공개 중', '교육비', !pay ? '없음' : fee ? fee : '별도 안내', '총 접수', A.length + ' / ' + cap, pay ? '입금확인 ' + num(A, 'paid') : '', pay ? '확인할 입금 ' + num(A, 'said') : '']);
+  line([false, '← 누르면 새로고침', '', '', '마지막 정리', now_()], HUE.gray, false, true);
+  line([]);
+  line(['', '차수', '상태', '정원', '날짜', '시간', '접수', '남은 자리', '입금확인', '입금 알림', '미입금'], HUE.head, true);
+  c.sessions.forEach(function (x) {
+    const L = A.filter(function (a) { return a.sess === x.id; });
+    line(['', x.label, shut_(cfg, x, all) ? '마감' : '열림', x.cap, x.date, x.time, L.length, Math.max(0, x.cap - L.length)].concat(pay ? [num(L, 'paid'), num(L, 'said'), num(L)] : ['', '', '']));
+  });
+  c.sessions.forEach(function (x) {
+    const L = A.filter(function (a) { return a.sess === x.id; }); if (!L.length) return;
+    line([]);
+    line([x.label + '  ' + x.date + '  ·  ' + L.length + '명'], HUE.sess, true);
+    line(TH, HUE.head, true);
+    L.forEach(function (a) { line([pay ? a.paid : '', pay ? a.payt : '해당없음', a.id, a.name, a.tel, a.school, a.sel, a.addn, a.sum, a.st, a.memo, a.at], pay ? hue_(a) : HUE.no, false, pay); });
+  });
+  const n = V.length; room_(s, n);
+  const old = Math.max(s.getLastRow(), n), whole = s.getRange(1, 1, old, TW);
+  whole.clearContent(); whole.clearDataValidations(); whole.setBackground(HUE.no);
+  s.getRangeList(box).insertCheckboxes();
+  s.getRange(1, 1, n, TW).setNumberFormats(F).setBackgrounds(B).setFontWeights(W).setValues(V);
+}
+function hue_(a) { return a.paid ? HUE.ok : a.said ? HUE.said : HUE.no; }
+function warn_(s, open, why) {
+  if (!s) return;
+  s.getProtections(SpreadsheetApp.ProtectionType.SHEET).forEach(function (p) { p.remove(); });
+  const p = s.protect().setDescription(why).setWarningOnly(true);
+  if (open) p.setUnprotectedRanges(open.map(function (x) { return s.getRange(x); }));
+}
+
+/* 시트에서 누른 것 처리. 누가 눌러도 이 코드를 설치한 계정으로 실행돼요. */
+function onSheetOpen() { syncTabs(); }
+function onSheetEdit(e) {
+  const g = e && e.range; if (!g) return;
+  const s = g.getSheet(), n = s.getName(), one = g.getNumRows() === 1 && g.getNumColumns() === 1, on = String(e.value).toUpperCase() === 'TRUE';
+  const say = function (m) { try { e.source.toast(m, 'PNB PLUS', 8); } catch (x) { /* 안내가 안 떠도 처리는 끝난 상태 */ } };
+  if (n === SH.app) return dirty_('*');
+  if (n === SH.bank) { if (one && on && g.getRow() === 1) bankBtn_(s, g, say); return; }
+  const map = tabs_(), cid = Object.keys(map).filter(function (k) { return map[k] === s.getSheetId(); })[0];
+  if (!cid || g.getColumn() !== 1) return;
+  const r = lock_(function () {
+    const w = editor_(e), h = g.getNumRows(), v = s.getRange(g.getRow(), 1, h, 3).getDisplayValues(), all = rows_(), done = [];
+    if (one && g.getRow() === 3) { dirty_(cid); sync_(); return { ok: true, msg: '새로 정리했어요.' }; }
+    let miss = one && String(v[0][0]).toUpperCase() !== String(e.value).toUpperCase(); // 누르는 사이에 명단이 다시 그려진 경우
+    if (!miss) v.forEach(function (x) {
+      if (!/^A-\d+$/.test(x[2])) return;
+      const a = all.filter(function (y) { return y.id === x[2] && y.course === cid; })[0], to = String(x[0]).toUpperCase() === 'TRUE';
+      if (!a) { miss = true; return; }
+      if (a.paid !== to) { setPay_(a, to ? '입금확인' : '미확인', w); done.push(a.name + (to ? ' 입금확인' : ' 입금확인 해제')); }
+    });
+    dirty_(cid); sync_();
+    return { ok: true, msg: miss ? '그사이 명단이 바뀌었어요. 다시 확인하고 눌러 주세요.' : done.length > 3 ? done.length + '명 바꿨어요.' : done.join(', ') };
+  });
+  if (!r.ok) dirty_(cid);
+  if (r.msg) say(r.ok ? r.msg : '지금 신청이 몰려서 저장하지 못했어요. 잠시 뒤에 다시 눌러 주세요.');
+}
+function editor_(e) {
+  let m = '', me = ''; try { m = e.user && e.user.getEmail() || ''; me = Session.getEffectiveUser().getEmail(); } catch (x) { /* 알 수 없으면 비워 둠 */ }
+  return m && m === me ? '제작자 (시트)' : m ? m + ' (시트)' : '시트에서';
+}
+
+/* ===== 입금내역 붙여넣기 ===== */
+const BK = { row: 4, col: 4, w: 15 }; // 붙여넣는 자리 D4부터 15칸
+function bankSetup_(ss) {
+  const isNew = !ss.getSheetByName(SH.bank), s = isNew ? ss.insertSheet(SH.bank) : ss.getSheetByName(SH.bank);
+  if (isNew) { s.getRange('A1:C1').insertCheckboxes(); s.setFrozenRows(3); [240, 90, 90].forEach(function (w, i) { s.setColumnWidth(i + 1, w); }); }
+  s.getRange(1, 4).setValue('← 왼쪽 체크칸이 버튼이에요. 한 번에 하나씩 눌러 주세요.');
+  s.getRange(2, 1, 1, 4).setValues([['① 맞춰 보기', '② 초록 확정', '③ 비우기', '아래 D4 칸에 은행 입금내역을 제목 줄까지 붙여 넣으세요']]).setFontWeight('bold').setBackground(HUE.sess);
+  s.getRange(3, 1, 1, 3).setValues([['결과', '접수번호', '이름']]).setFontWeight('bold').setBackground(HUE.head);
+}
+function bankBtn_(s, g, say) {
+  const k = g.getColumn(); if (k > 3) return;
+  const r = lock_(function () {
+    if (k === 3) { bankClear_(s); return { ok: true, msg: '붙여 넣은 내용을 비웠어요.' }; }
+    return bankRun_(s, k === 2);
+  });
+  g.setValue(false);
+  say(r.msg);
+}
+function bankClear_(s) {
+  const n = s.getMaxRows() - BK.row + 1; if (n < 1) return;
+  s.getRange(BK.row, 1, n, Math.max(s.getLastColumn(), BK.col + BK.w - 1)).clearContent().setBackground(HUE.no);
+}
+function bankRun_(s, commit) {
+  const n = s.getLastRow() - BK.row + 1; if (n < 1) return no_('D4 칸에 입금내역을 먼저 붙여 넣어 주세요.');
+  const old = s.getRange(BK.row, 1, n, 3).getDisplayValues(), T = s.getRange(BK.row, BK.col, n, BK.w).getDisplayValues();
+  const R = match_(T, rows_(), readCfg_()); if (!R) return no_('제목 줄을 찾지 못했어요. "입금액"이 적힌 제목 줄까지 같이 붙여 넣어 주세요.');
+  let k = 0, look = 0;
+  if (commit) R.forEach(function (x, i) { // 화면에 초록으로 보였던 학생만 확정
+    if (x.k !== 'ok') return;
+    if (old[i][1] === x.a.id && /^맞음/.test(old[i][0])) { setPay_(x.a, '입금확인', '입금내역 맞추기'); x.t = '입금확인 완료'; k++; }
+  });
+  R.forEach(function (x) { if (x.k === 'bad' || x.k === 'said') look++; else if (!commit && x.k === 'ok') k++; });
+  s.getRange(BK.row, 1, n, 3).setNumberFormat('@').setValues(R.map(function (x) { return [x.t, x.a ? x.a.id : '', x.a ? safe_(x.a.name) : '']; })).setBackgrounds(R.map(function (x) { const c = x.k ? HUE[x.k] : HUE.no; return [c, c, c]; }));
+  if (commit) { if (k) sync_(); return { ok: true, msg: k ? k + '명 입금확인했어요. 노랑·빨강은 교육 탭에서 직접 체크해 주세요.' : '확정할 초록 줄이 없어요. ① 맞춰 보기를 먼저 눌러 주세요.' }; }
+  return { ok: true, msg: '맞음 ' + k + '건, 직접 볼 것 ' + look + '건이에요. 초록이 맞으면 ②를 눌러 주세요.' };
+}
+/* 한 줄씩 결과: ok 초록(이름+뒤 4자리+금액 일치) / said 노랑(사람이 확인) / bad 빨강(금액 다름, 중복) / gray 이미 확인됨 */
+function match_(T, all, cfg) {
+  const key = function (v) { return String(v).replace(/\s|\(.*?\)|\[.*?\]/g, ''); }, amt = function (v) { const t = String(v).replace(/[\s,₩원+]/g, ''); return /^-?\d+(\.0+)?$/.test(t) ? +t : 0; };
+  let h = -1, col = -1;
+  for (let i = 0; i < Math.min(T.length, 30) && h < 0; i++) [/^(입금|입금액|입금금액|맡기신금액|받으신금액|받은금액)$/, /^거래금액$/].forEach(function (re) {
+    if (h < 0) { const j = T[i].findIndex(function (v) { return re.test(key(v)); }); if (j >= 0) { h = i; col = j; } }
+  });
+  if (h < 0) return null;
+  const P = all.filter(function (a) { const c = cfg.courses.filter(function (x) { return x.id === a.course; })[0]; return c && c.payOn !== false; });
+  P.forEach(function (a) {
+    const nm = Array.from(a.name.replace(/\s/g, '')).map(function (x) { return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('\\s*'), d = dig_(a.tel).slice(-4);
+    a.re = new RegExp('(^|[^가-힣A-Za-z])' + nm + '\\s*[-_/.]?\\s*' + d + '(?!\\d)|(^|\\D)' + d + '\\s*[-_/.]?\\s*' + nm + '(?![가-힣A-Za-z])');
+    a.rn = new RegExp('(^|[^가-힣A-Za-z])' + nm + '(?![가-힣A-Za-z])');
+  });
+  const used = {};
+  return T.map(function (r, i) {
+    const m = amt(r[col]);
+    if (i <= h || m <= 0 || r.some(function (v) { return /^(출금|지급|이체출금)$/.test(key(v)); })) return { k: '', t: '' };
+    const txt = r.filter(function (v, j) { return j !== col; }).map(String);
+    const hit = function (re) { return P.filter(function (a) { return txt.some(function (v) { return a[re].test(v); }); }); }, W = function (n) { return n.toLocaleString('en-US') + '원'; };
+    const M = hit('re'), open = M.filter(function (a) { return !a.paid && !used[a.id]; }), eq = open.filter(function (a) { return a.sum > 0 && a.sum === m; });
+    if (eq.length === 1) { used[eq[0].id] = 1; return { k: 'ok', a: eq[0], t: '맞음 · ' + eq[0].label.split(' ')[0] + ' · ' + W(m) }; }
+    if (eq.length > 1) return { k: 'said', t: '직접 확인: 같은 금액 신청이 ' + eq.length + '건 (' + eq.map(function (a) { return a.id; }).join(', ') + ')' };
+    if (open.length) return { k: 'bad', a: open[0], t: open[0].sum ? '금액이 달라요: 입금 ' + W(m) + ' / 신청 ' + W(open.reduce(function (x, a) { return x + a.sum; }, 0)) : '교육비가 0원이라 금액을 맞춰 볼 수 없어요' };
+    if (M.some(function (a) { return used[a.id]; })) return { k: 'bad', a: M[0], t: '같은 학생 입금이 또 있어요' };
+    if (M.length) return { k: 'gray', a: M[0], t: '이미 입금확인된 학생' };
+    const N = hit('rn').filter(function (a) { return !a.paid; });
+    if (N.length) return { k: 'said', t: '직접 확인: 이름만 같아요 (' + N.slice(0, 5).map(function (a) { return a.id; }).join(', ') + ')' };
+    return { k: 'said', t: '직접 확인: 맞는 신청을 못 찾았어요' };
+  });
+}
+
+/* ===== 무엇이 어떻게 바뀌었는지 (기록용) ===== */
+function diff_(o, n) {
+  const L = [], yn = function (v) { return v ? '켜짐' : '꺼짐'; }, add = function (what, id, a, b) { a = String(a === undefined || a === null ? '' : a); b = String(b === undefined || b === null ? '' : b); if (a !== b) L.push([what, id, a.slice(0, 500), b.slice(0, 500)]); };
+  const by = function (A, id) { return (A || []).filter(function (x) { return x.id === id; })[0]; }, M = { apply: '바로 확정', approve: '승인 후 확정', info: '신청 안 받음' };
+  o.courses.forEach(function (c) { if (!by(n.courses, c.id)) L.push(['교육 삭제', c.name, c.name, '']); });
+  n.courses.forEach(function (c) {
+    const p = by(o.courses, c.id), N = c.name; if (!p) { L.push(['교육 추가', N, '', '차수 ' + c.sessions.length + '개']); return; }
+    const cn = function (cfg, id) { const x = by(cfg.courses, id); return x ? x.name : ''; };
+    add('교육 이름', N, p.name, c.name); add('학생에게 보이기', N, yn(p.on !== false), yn(c.on !== false)); add('운영 주체', N, p.org, c.org); add('보관 기간', N, p.keep, c.keep);
+    add('신청 방식', N, M[p.mode], M[c.mode]); add('신청 대상 제한', N, cn(o, p.req), cn(n, c.req)); add('안내 문구', N, p.info, c.info);
+    p.sessions.forEach(function (x) { if (!by(c.sessions, x.id)) L.push(['차수 삭제', N, x.label + ' ' + x.date, '']); });
+    c.sessions.forEach(function (x) {
+      const y = by(p.sessions, x.id), t = N + ' ' + x.label; if (!y) { L.push(['차수 추가', t, '', x.date + ' 정원 ' + x.cap]); return; }
+      add('차수명', t, y.label, x.label); add('날짜', t, y.date, x.date); add('시간', t, y.time, x.time); add('정원', t, y.cap, x.cap);
+      add('마감', t, (o.closed || {})[x.id] ? '마감' : '열림', n.closed[x.id] ? '마감' : '열림');
+    });
+    const nt = function (c) { const z = c.notice || {}; return [z.title].concat((z.lines || []).map(function (l) { return l.join(': '); })).join(' / '); };
+    add('공지', N, nt(p), nt(c)); add('입금 안내', N, yn(p.payOn !== false), yn(c.payOn !== false));
+    [['bank', '은행'], ['acct', '계좌번호'], ['holder', '예금주'], ['fee', '교육비'], ['note', '입금 안내 문구']].forEach(function (k) { add(k[1], N, (p.pay || {})[k[0]], c.pay[k[0]]); });
+    add('할인혜택', N, yn(p.add && p.add.on), yn(c.add.on));
+    const ad = function (x) { return x ? x.name + ' 정가 ' + x.list + ' 할인가 ' + x.price + ' ' + yn(x.on !== false) : ''; };
+    (p.addons || []).forEach(function (x) { if (!by(c.addons, x.id)) add('추가 교육', N, ad(x), ''); }); c.addons.forEach(function (x) { add('추가 교육', N, ad(by(p.addons, x.id)), ad(x)); });
+    [['school', '본인 학교'], ['email', '이메일'], ['sel', '선발 학교'], ['memo', '비고']].forEach(function (k) { add('입력 항목: ' + k[1], N, yn((p.fields || {})[k[0]] !== false), yn(c.fields[k[0]])); });
+  });
+  return L;
+}
 
 /* ===== 설정(교육, 차수, 공지, 할인, 입금) ===== */
 function readCfg_() {
@@ -336,9 +563,9 @@ function seedCourse_() {
 }
 
 /* ===== 작은 도구 ===== */
-function pub_(cfg, all) { const n = {}; all.forEach(function (a) { n[a.sess] = (n[a.sess] || 0) + 1; }); return { ok: true, courses: cfg.courses, closed: cfg.closed, rev: cfg.rev, counts: n, today: now_().slice(0, 10) }; }
+function pub_(cfg, all) { const n = {}; all.forEach(function (a) { n[a.sess] = (n[a.sess] || 0) + 1; }); return { ok: true, ver: VER, courses: cfg.courses, closed: cfg.closed, rev: cfg.rev, counts: n, today: now_().slice(0, 10) }; }
 function adm_(w) { const cfg = readCfg_(), all = rows_(); return Object.assign(pub_(cfg, all), { who: w, apps: all.map(view_), cancels: cancels_().reverse().filter(function (a, i) { return i < 200 || a.refund === '확인 필요'; }) }); }
-function view_(a) { return { id: a.id, at: a.at, sess: a.sess, label: a.label, name: a.name, tel: a.tel, pw: a.pw, school: a.school, email: a.email, sel: a.sel, memo: a.memo, add: a.add, addn: a.addn, amt: a.amt, fee: a.fee, paid: a.paid, course: a.course, st: a.st, hist: a.hist }; }
+function view_(a) { return { id: a.id, at: a.at, sess: a.sess, label: a.label, name: a.name, tel: a.tel, pw: a.pw, school: a.school, email: a.email, sel: a.sel, memo: a.memo, add: a.add, addn: a.addn, amt: a.amt, fee: a.fee, paid: a.paid, said: a.said, course: a.course, st: a.st, hist: a.hist }; }
 function shut_(cfg, s, all) { return !!cfg.closed[s.id] || s.date.slice(0, 10) < now_().slice(0, 10) || all.filter(function (a) { return a.sess === s.id; }).length >= s.cap; }
 function no_(m, code) { return { ok: false, code: code || 'input', msg: m }; }
 function bad_() { return no_('관리자 암호가 맞지 않아요.', 'admin'); }
