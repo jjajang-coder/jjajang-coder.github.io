@@ -8,7 +8,7 @@
  * 암호와 개인정보는 이 코드에 적지 마세요.
  */
 const MAIL_TO = '';            // 요약 메일을 받을 주소. 비워 두면 안 보내요.
-const VER = '1.0.0';
+const VER = '1.0.1';
 const TZ = 'Asia/Seoul';
 const SH = { app: '접수', cancel: '취소', log: '기록', cfg: '설정(수정금지)' };
 const COLS = ['접수번호', '접수일시', '교육', '차수', '이름', '연락처', '이메일', '비밀번호', '본인 학교', '선발 학교', '비고',
@@ -24,7 +24,7 @@ function setup() {
   prop_().setProperty('SS_ID', ss.getId());
   ss.setSpreadsheetTimeZone(TZ);
   [SH.app, SH.cancel].forEach(function (n) {
-    const extra = n === SH.cancel ? ['취소 일시', '취소한 사람'] : [];
+    const extra = n === SH.cancel ? ['취소 일시', '취소한 사람', '환불'] : [];
     const s = sheet_(ss, n, COLS.concat(extra));
     s.hideColumns(C.course + 1, 4);
   });
@@ -76,7 +76,13 @@ function doPost(e) {
   }
 }
 const ACT = {
-  config: function () { return pub_(readCfg_(), rows_()); },
+  config: function () { // 30초 동안은 시트를 다시 읽지 않아요 (신청할 때는 항상 새로 확인)
+    const ca = CacheService.getScriptCache(), t = ca.get('PUB');
+    if (t) return JSON.parse(t);
+    const o = pub_(readCfg_(), rows_());
+    try { ca.put('PUB', JSON.stringify(o), 30); } catch (e) { /* 너무 크면 저장하지 않음 */ }
+    return o;
+  },
   apply: function (q) { return lock_(function () { return apply_(q); }); },
   login: function (q) {
     const a = auth_(q); if (!a.ok) return a;
@@ -87,6 +93,7 @@ const ACT = {
     return lock_(function () {
       const a = auth_(q); if (!a.ok) return a;
       const x = a.mine.filter(function (y) { return y.id === q.id; })[0]; if (!x) return no_('신청 내역을 찾지 못했어요.');
+      if (begun_(x)) return no_(BEGUN);
       drop_(x, '학생');
       return mine_(q);
     });
@@ -103,11 +110,23 @@ const ACT = {
       return { ok: true };
     });
   },
+  refund: function (q) {
+    const w = who_(q); if (!w) return bad_();
+    return lock_(function () {
+      const s = sh_(SH.cancel), a = cancels_().filter(function (x) { return x.id === q.id; })[0]; if (!a || !a.refund) return no_('취소 내역을 찾지 못했어요.');
+      s.getRange(a.row, COLS.length + 3).setNumberFormat('@').setValue(q.v ? '처리 완료' : '확인 필요');
+      log_(w, q.v ? '환불 처리 완료' : '환불 처리 되돌림', a.id);
+      return { ok: true };
+    });
+  },
   admCancel: function (q) {
     const w = who_(q); if (!w) return bad_();
     return lock_(function () { const a = find_(q.id); if (!a) return no_('접수를 찾지 못했어요. 새로고침해 주세요.'); drop_(a, w); return adm_(w); });
   }
 };
+
+const BEGUN = '교육이 시작된 뒤에는 직접 바꾸거나 취소할 수 없어요. 운영자에게 문의해 주세요.';
+function begun_(a) { const d = (a.label.match(/\d{4}-\d\d-\d\d/) || [''])[0]; return !!d && d <= now_().slice(0, 10); }
 
 function apply_(q) {
   const cfg = readCfg_(), all = rows_();
@@ -120,13 +139,15 @@ function apply_(q) {
   const tel = dig_(q.tel), pw = String(q.pw || ''), name = txt_(q.name, 40);
   const email = on('email') ? txt_(q.email, 100) : '', school = on('school') ? txt_(q.school, 60) : '', sel = on('sel') ? txt_(q.sel, 60) : '';
   if (!name) return no_('이름을 입력해 주세요.');
-  if (!/^0\d{8,10}$/.test(tel)) return no_('연락처 형식을 확인해 주세요.');
+  if (!/^010\d{8}$/.test(tel)) return no_('휴대폰 번호 11자리를 확인해 주세요. (010으로 시작)');
   if (!/^\d{4}$/.test(pw)) return no_('비밀번호는 숫자 4자리로 입력해 주세요.');
   if (on('email') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return no_('이메일 형식을 확인해 주세요.');
   if (on('school') && !school) return no_('본인 소속 학교를 입력해 주세요.');
+  if (q.age !== true) return no_('만 14세 이상만 직접 신청할 수 있어요. 만 14세 미만은 운영자에게 문의해 주세요.');
   if (q.agree !== true) return no_('개인정보 수집·이용에 동의해 주세요.');
   if (all.some(function (a) { return a.course === c.id && dig_(a.tel) === tel; })) return no_('이미 신청된 연락처예요. "내 신청"에서 로그인하면 차수를 바꾸거나 취소할 수 있어요.', 'dup');
   const rq = c.req && cfg.courses.filter(function (x) { return x.id === c.req; })[0];
+  if (c.req && !rq) return no_('지금은 신청을 받을 수 없어요. 운영자에게 문의해 주세요.');
   if (rq && !all.some(function (a) { return a.course === rq.id && dig_(a.tel) === tel; })) return no_('이 교육은 "' + rq.name + '" 신청자만 신청할 수 있어요. 그 교육에 신청한 연락처로 입력해 주세요.');
   if (shut_(cfg, s, all)) return Object.assign(pub_(cfg, all), no_('방금 마감된 차수예요. 다른 차수를 선택해 주세요.', 'full'));
   const adds = c.add && c.add.on ? (c.addons || []).filter(function (x) { return x.on !== false && (q.add || []).indexOf(x.id) >= 0; }) : [];
@@ -145,6 +166,7 @@ function apply_(q) {
 function change_(q) {
   const a = auth_(q); if (!a.ok) return a;
   const x = a.mine.filter(function (y) { return y.id === q.id; })[0]; if (!x) return no_('신청 내역을 찾지 못했어요.');
+  if (begun_(x)) return no_(BEGUN);
   const cfg = readCfg_(), c = cfg.courses.filter(function (y) { return y.id === x.course; })[0];
   const s = c && c.sessions.filter(function (y) { return y.id === +q.sess; })[0];
   if (!s || s.id === x.sess) return no_('변경할 차수를 다시 선택해 주세요.');
@@ -166,6 +188,14 @@ function saveCfg_(q, w) {
   if (!next) return no_('저장할 내용이 올바르지 않아요.');
   next.courses.forEach(function (c) { c.sessions.forEach(function (s) { byS[c.id + '/' + s.id] = { c: c, s: s }; }); });
   if (all.some(function (a) { return !byS[a.course + '/' + a.sess]; })) return Object.assign(adm_(w), { ok: false, code: 'conflict', msg: '방금 접수가 들어온 차수라 삭제할 수 없어요. 최신 내용을 불러왔어요.' });
+  const back = function (m) { return Object.assign(adm_(w), { ok: false, code: 'conflict', msg: m }); };
+  for (const c of next.courses) {
+    if (c.req && !next.courses.some(function (x) { return x.id === c.req; })) return back('"' + c.name + '"의 신청 대상으로 정한 교육이 없어서 저장하지 않았어요.');
+    for (const s of c.sessions) {
+      const k = all.filter(function (a) { return a.sess === s.id; }).length;
+      if (s.cap < k) return back(c.name + ' ' + s.label + '은(는) 이미 ' + k + '명이 신청해서 정원을 ' + s.cap + '명으로 줄일 수 없어요.');
+    }
+  }
   writeCfg_(next, cur.rev + 1);
   all.forEach(function (a) {
     const x = byS[a.course + '/' + a.sess], l = x.s.label + ' ' + x.s.date;
@@ -214,13 +244,14 @@ function sh_(n) {
 }
 function sheet_(ss, n, head) {
   let s = ss.getSheetByName(n);
-  if (!s) { s = ss.insertSheet(n); s.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold').setBackground('#E8EBF5'); s.setFrozenRows(1); }
+  if (!s) s = ss.insertSheet(n);
+  s.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold').setBackground('#E8EBF5'); s.setFrozenRows(1);
   return s;
 }
 function lock_(f) {
   const l = LockService.getScriptLock();
-  if (!l.tryLock(25000)) return no_('지금 신청이 몰리고 있어요. 잠시 뒤에 다시 눌러 주세요.', 'busy');
-  try { return f(); } finally { SpreadsheetApp.flush(); l.releaseLock(); }
+  if (!l.tryLock(15000)) return no_('지금 신청이 몰리고 있어요. 잠시 뒤에 다시 눌러 주세요.', 'busy');
+  try { return f(); } finally { SpreadsheetApp.flush(); CacheService.getScriptCache().remove('PUB'); l.releaseLock(); }
 }
 function safe_(v) { return typeof v === 'string' && /^[=+\-@']/.test(v) ? "'" + v : v; } // 수식으로 실행되지 않게
 function room_(sh, row) { const m = sh.getMaxRows(); if (row > m) sh.insertRowsAfter(m, Math.max(200, row - m)); }
@@ -245,8 +276,14 @@ function find_(id) { return rows_().filter(function (a) { return a.id === id; })
 function drop_(a, w) {
   const s = sh_(SH.app), v = s.getRange(a.row, 1, 1, COLS.length).getDisplayValues()[0];
   NUM.forEach(function (j) { v[j] = +String(v[j]).replace(/[^\d.-]/g, '') || 0; });
-  const cs = sh_(SH.cancel); put_(cs, cs.getLastRow() + 1, v.concat([now_(), w]));
+  const cs = sh_(SH.cancel); put_(cs, cs.getLastRow() + 1, v.concat([now_(), w, a.paid ? '확인 필요' : '']));
   s.deleteRow(a.row); log_(w, '신청 취소', a.id); SpreadsheetApp.flush();
+}
+function cancels_() {
+  const s = sh_(SH.cancel), n = s.getLastRow() - 1, L = COLS.length; if (n < 1) return [];
+  return s.getRange(2, 1, n, L + 3).getDisplayValues().map(function (r, i) {
+    return { row: i + 2, id: r[C.id], course: r[C.course], cname: r[C.cname], label: r[C.label], name: r[C.name], tel: r[C.tel], sum: +String(r[C.sum]).replace(/[^\d.-]/g, '') || 0, at: r[L], by: r[L + 1], refund: r[L + 2] };
+  }).filter(function (a) { return /^A-\d+$/.test(a.id); });
 }
 function log_(w, what, id) { const s = sh_(SH.log); room_(s, s.getLastRow() + 1); s.getRange(s.getLastRow() + 1, 1, 1, 4).setNumberFormat('@').setValues([[now_(), w, what, id]]); }
 
@@ -300,7 +337,7 @@ function seedCourse_() {
 
 /* ===== 작은 도구 ===== */
 function pub_(cfg, all) { const n = {}; all.forEach(function (a) { n[a.sess] = (n[a.sess] || 0) + 1; }); return { ok: true, courses: cfg.courses, closed: cfg.closed, rev: cfg.rev, counts: n, today: now_().slice(0, 10) }; }
-function adm_(w) { const cfg = readCfg_(), all = rows_(); return Object.assign(pub_(cfg, all), { who: w, apps: all.map(view_) }); }
+function adm_(w) { const cfg = readCfg_(), all = rows_(); return Object.assign(pub_(cfg, all), { who: w, apps: all.map(view_), cancels: cancels_().reverse().filter(function (a, i) { return i < 200 || a.refund === '확인 필요'; }) }); }
 function view_(a) { return { id: a.id, at: a.at, sess: a.sess, label: a.label, name: a.name, tel: a.tel, pw: a.pw, school: a.school, email: a.email, sel: a.sel, memo: a.memo, add: a.add, addn: a.addn, amt: a.amt, fee: a.fee, paid: a.paid, course: a.course, st: a.st, hist: a.hist }; }
 function shut_(cfg, s, all) { return !!cfg.closed[s.id] || s.date.slice(0, 10) < now_().slice(0, 10) || all.filter(function (a) { return a.sess === s.id; }).length >= s.cap; }
 function no_(m, code) { return { ok: false, code: code || 'input', msg: m }; }
