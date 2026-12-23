@@ -5,6 +5,8 @@
 <title>PNB PLUS 약전 시험법</title>
 <meta name="claude:search" content="대한민국약전 시험법을 성분명·화학명·분자식·CAS로 검색해 카드로 보여주는 웹 앱. 내 메소드 저장, 농도 계산기 5종, 교육 신청과 내 신청 확인, 개정 이력을 한 페이지에서 눌러볼 수 있다. 네이비 바탕에 코랄·옐로·틸 포인트의 모바일·PC 겸용 화면.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="대한민국약전 시험법, GMP 용어집, 계산기, 교육 신청">
+<meta property="og:type" content="website"><meta property="og:site_name" content="PNB PLUS"><meta property="og:title" content="PNB PLUS"><meta property="og:description" content="대한민국약전 시험법 · GMP 용어집 · 계산기 · 교육 신청"><meta property="og:url" content="https://pnbplus.pages.dev/"><meta property="og:image" content="https://pnbplus.pages.dev/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="PNB PLUS">
 <style>
 @font-face{font-family:'S-Core Dream';font-weight:400;font-style:normal;font-display:swap;src:url('fonts/SCDreamRegular.woff2') format('woff2')}
@@ -255,7 +257,7 @@ textarea{height:auto;padding:10px 12px;line-height:1.5}
 <div class="app">
 <aside class="side" id="side"></aside>
 <main class="main">
-<div class="demo" id="demo">약전 전 품목은 미검수 자료예요. 시험 전에 원문을 꼭 확인해 주세요 · 내 메소드는 이 브라우저에만 저장돼요 <b style="cursor:pointer;margin-left:8px" onclick="this.parentNode.classList.remove('show')">확인 ✕</b></div>
+<div class="demo" id="demo">시험에 쓰기 전에 원문을 꼭 참고하세요 · 내 메소드는 이 브라우저에만 저장돼요 <b style="cursor:pointer;margin-left:8px" onclick="this.parentNode.classList.remove('show')">확인 ✕</b></div>
 <div class="wrap" id="view"></div>
 <div class="foot" id="foot"><a href="#admin">관리자</a></div>
 </main>
@@ -289,7 +291,7 @@ function brand(){return '<div class="brand"><div class="mk">'+lg()+'</div><div>'
 let ITEMS=[];const IDX={};
 const ID_MAP={glucosamine:'glucosamine-sulfate-crystallized',gliclazide:'gliclazide',glycyrrhizinate:'dipotassium-glycyrrhizinate'};
 const nid=id=>ID_MAP[id]||id;
-const APP_VER='1.2.0';
+const APP_VER='1.2.1';
 const byId=id=>IDX[nid(id)];
 const CACHE={};
 async function loadIdx(){
@@ -477,7 +479,7 @@ function searchView(){
  <div class="chips">${['전체','원료','제제','생약','생물학적제제'].map(t=>`<span class="chip ${typef===t?'on':''}" onclick="typef='${t}';lim=100;route()">${t}</span>`).join('')}</div>
  <div class="chips"><span class="note" style="align-self:center">예</span>${['글루코사민','카페인','ㅋㅍㅇ','C8H10N4O2'].map(x=>`<span class="chip" onclick="q='${x}';scope='all';route()">${x}</span>`).join('')}</div>
  <div id="sbody">${sbody()}</div>
- <p class="note" style="margin-top:14px">제13개정 의약품각조 ${ITEMS.length.toLocaleString()}개 품목이 들어 있어요. 모두 <b>미검수</b> 자료라서 시험에 쓰기 전에 원문과 대조해야 해요.</p>`}
+ <p class="note" style="margin-top:14px">제13개정 의약품각조 ${ITEMS.length.toLocaleString()}개 품목이 들어 있어요. 시험에 쓰기 전에 원문을 꼭 참고하세요.</p>`}
 function sbody(){
  const k=q.trim();
  if(k){const L=ITEMS.filter(match);return `<div class="note" style="margin:10px 2px 8px">검색 결과 ${L.length.toLocaleString()}개</div>`+listHtml(L,true,false,true)}
@@ -508,7 +510,7 @@ function choBar(){const have=new Set(ITEMS.filter(match).map(it=>cho(it.ko)));
  return ['전체'].concat(CHO).map(c=>`<span class="cho ${chof===c?'on':''} ${c!=='전체'&&!have.has(c)?'off':''}" onclick="${c!=='전체'&&!have.has(c)?'':`chof='${c}';lim=100;renderList()`}">${c}</span>`).join('')}
 function renderList(){const e=$('#sbody');if(e)e.innerHTML=sbody()}
 
-/* ---------- GMP 용어집 (data/gmp.json, 법령 원문 그대로 · 미검수) ---------- */
+/* ---------- GMP 용어집 (data/gmp.json, 법령 원문 그대로) ---------- */
 const segS=a=>`<div class="seg"><a href="#search" class="${a==='s'?'on':''}">약전 품목</a><a href="#terms" class="${a==='t'?'on':''}">GMP 용어집</a></div>`;
 let GT=null,gtErr=false,gtP=null,gtQ='',gtSrc='drug';
 function loadTerms(){if(GT||gtP)return;gtErr=false;gtRender();gtP=fetch('data/gmp.json').then(r=>{if(!r.ok)throw new Error('gmp '+r.status);return r.json()}).then(d=>{GT=d},()=>{gtErr=true}).then(()=>{gtP=null;gtRender()})}
@@ -520,7 +522,7 @@ function gtBody(){
  if(!GT)return `<div class="card note" style="text-align:center">${gtErr?'용어집을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.<br><button class="btn s" style="margin-top:8px" onclick="loadTerms()">다시 시도</button>':'용어집을 불러오는 중…'}</div>`;
  const s=GT.find(x=>x.id===gtSrc),o=GT.find(x=>x.id!==gtSrc),k=gtN(gtQ),L=srt(s.items.filter(gtHit).map(x=>Object.assign({ko:x.k},x))),on=k?o.items.filter(gtHit).length:0;
  const G={};L.forEach(x=>{(G[cho(x.k)]=G[cho(x.k)]||[]).push(x)});
- const row=x=>`<details class="tsd" ${k&&gtHit(x)===2?'open':''}><summary><span>${esc(x.k)}${x.a.length?` <span class="note">${esc(x.a.join(', '))}</span>`:''}</span></summary><div class="quote">${esc(x.d)}</div><div class="src">${esc(s.n)} GMP · ${esc(x.r)} <span class="tag c">${x.u?'검수완료':'미검수'}</span></div></details>`;
+ const row=x=>`<details class="tsd" ${k&&gtHit(x)===2?'open':''}><summary><span>${esc(x.k)}${x.a.length?` <span class="note">${esc(x.a.join(', '))}</span>`:''}</span></summary><div class="quote">${esc(x.d)}</div><div class="src">${esc(s.n)} GMP · ${esc(x.r)}</div></details>`;
  const grp=(t,A)=>A.length?`<div class="gh">${t}<span>${A.length}</span></div>${A.map(row).join('')}`:'',eq=x=>[x.k].concat(x.a).some(s=>gtN(s)===k)?0:1;
  return `<div class="note" style="margin:10px 2px 8px">${k?'검색 결과':esc(s.n)+' GMP 용어'} ${L.length}개</div>`
  +(L.length?(k?grp('용어',L.filter(x=>gtHit(x)===2).sort((a,b)=>eq(a)-eq(b)))+grp('뜻에 포함',L.filter(x=>gtHit(x)===1)):CHO.filter(c=>G[c]).map(c=>grp(c,G[c])).join('')):`<div class="card note">${esc(s.n)} GMP에는 맞는 용어가 없어요.</div>`)
@@ -532,7 +534,7 @@ function termsView(){
  <div class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B6385" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="gq" type="text" value="${esc(gtQ)}" placeholder="용어 · 초성(ㅇㅌ) · 뜻" oninput="gtQ=this.value;gtRender()" onkeydown="if(event.key==='Enter'&&!event.isComposing)this.blur()" aria-label="GMP 용어 검색" autocomplete="off"></div>
  <div class="chips">${[['drug','의약품'],['cos','화장품']].map(([k,t])=>`<span class="chip ${gtSrc===k?'on':''}" onclick="gtSrc='${k}';route()">${t}</span>`).join('')}</div>
  <div id="gtb">${gtBody()}</div>
- <p class="note" style="margin-top:10px">모두 <b>미검수</b> 자료예요. 법령 문장을 옮긴 것이라 쓰기 전에 원문과 대조해야 해요. 같은 용어도 의약품과 화장품의 뜻이 다를 수 있어요.</p>`}
+ <p class="note" style="margin-top:10px">법령 문장을 옮긴 것이라 쓰기 전에 원문을 꼭 참고하세요. 같은 용어도 의약품과 화장품의 뜻이 다를 수 있어요.</p>`}
 
 /* ---------- 시험법 카드 ---------- */
 
@@ -571,13 +573,13 @@ function cardView(it){
  const nt=(it.nt||[]);
  return `<a class="back" href="#search">‹ 검색으로</a>
  <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap"><h1 style="margin:4px 0 2px">${esc(it.ko)}</h1>${starBtn(it.id)}</div><div class="sub">${esc(it.en)}</div>
- <div><span class="tag c">${esc(it.st||'미검수')}</span>${[it.ty,it.fo,it.mw!=null?'분자량 '+it.mw:'',it.cas?'CAS '+it.cas:''].filter(Boolean).map(x=>`<span class="tag n">${esc(x)}</span>`).join('')}</div>
+ <div>${[it.ty,it.fo,it.mw!=null?'분자량 '+it.mw:'',it.cas?'CAS '+it.cas:''].filter(Boolean).map(x=>`<span class="tag n">${esc(x)}</span>`).join('')}</div>
  <div class="acts"><button class="ab" onclick="copyToMethod('${it.id}')"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/></svg><span>내 메소드</span></button><button class="ab" onclick="toAssay('${it.id}')"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg><span>정량 계산</span></button><button class="ab" onclick="toCalc('${it.id}')"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg><span>농도 계산</span></button><button class="ab rp" onclick="report('${it.id}')"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg><span>오류 신고</span></button></div>
  <div class="tabs">${T.map(([k,t])=>{const n=cnt(k);return n?`<span class="tab ${cardTab===k?'on':''}" onclick="cardTab='${k}';route()">${t}${k==='info'?'':' '+n}</span>`:`<span class="tab" style="opacity:.35;cursor:default">${t}</span>`}).join('')}</div>
  <div class="card">${body}</div>
- ${nt.length?`<details class="card" style="margin-top:10px"><summary><b>자동 검사 메모 (${nt.length})</b></summary><ul class="note" style="margin:8px 0 0;padding-left:18px">${nt.map(x=>`<li>${eqH(x)}</li>`).join('')}</ul></details>`:''}
+ ${nt.length?`<details class="card" style="margin-top:10px"><summary><b>자동 검사 메모 (${nt.length})</b></summary><ul class="note" style="margin:8px 0 0;padding-left:18px">${nt.map(x=>`<li>${eqH(x.replace(' (사람 검수 아님)',''))}</li>`).join('')}</ul></details>`:''}
  <p class="src">원문 · 대한민국약전 ${esc(it.cl)} · ${[pgS(it.pg),pgP(it.pg)].filter(Boolean).join(' · ')}</p>
- <p class="note" style="margin-top:10px">미검수 자료예요. 원문을 자동으로 옮긴 것이라 기호·수식·표가 틀릴 수 있어요. 시험에 쓰기 전에 식약처 고시 원문과 꼭 대조하세요.</p>`
+ <p class="note" style="margin-top:10px">원문을 자동으로 옮긴 것이라 기호·수식·표가 다를 수 있어요. 시험에 쓰기 전에 식약처 고시 원문을 꼭 참고하세요.</p>`
 }
 function report(id){const it=byId(id);modal(`<h2>오류 신고</h2><p class="note">품목·항목·버전이 자동으로 들어가요. 내용만 적고 복사해서 보내 주세요.</p><textarea id="tx" rows="7">[약전 시험법 오류 신고]\n품목: ${it.ko} (${it.en})\n항목: ${({purity:'순도시험',ident:'확인시험',assay:'정량법',other:'기타',info:'기본정보'})[cardTab]}\n기준: 대한민국약전 고시 제2026-44호\n내용: </textarea><div class="row" style="margin-top:10px"><button class="btn p" onclick="copyTxt('tx',this)">복사</button><button class="btn" onclick="closeM()">닫기</button></div>`)}
 
@@ -691,7 +693,7 @@ function trRender(){const v=document.getElementById('trb');if(!v)return;const ke
 /* ---------- 정량 계산기 (희석 단계 추가/삭제) ---------- */
 const PRE={
  'glucosamine-sulfate-crystallized':{label:'결정글루코사민황산염',mode:'cmp',ws:250,ps:100,ss:[{b:250},{a:10,b:250}],wt:300,loss:0,ts:[{b:250},{a:10,b:250}],at:'',as:'',un:'흡광도'},
- 'dipotassium-glycyrrhizinate':{label:'글리시리진산이칼륨',mode:'cmp',ws:20,ps:100,ss:[{b:200},{a:10,b:50}],wt:100,loss:0,ts:[{b:500},{a:10,b:50}],at:'',as:'',un:'흡광도',warn:'원문 계산식(데이터 기준): 2AT / (AS×1.053) × 표준품 채취량 / (검체 채취량−수분) × 2.5 × 100. 이 계산기는 일반 비교법(AT/AS)이라 원문 식과 대조해서 쓰세요. (미검수)'},
+ 'dipotassium-glycyrrhizinate':{label:'글리시리진산이칼륨',mode:'cmp',ws:20,ps:100,ss:[{b:200},{a:10,b:50}],wt:100,loss:0,ts:[{b:500},{a:10,b:50}],at:'',as:'',un:'흡광도',warn:'원문 계산식(데이터 기준): 2AT / (AS×1.053) × 표준품 채취량 / (검체 채취량−수분) × 2.5 × 100. 이 계산기는 일반 비교법(AT/AS)이라 원문 식과 대조해서 쓰세요.'},
  gliclazide:{label:'글리클라지드 (적정)',mode:'tit',wt:300,loss:0,v:'',vb:'',f:1,e:32.34},
  manual:{label:'직접 입력',mode:'cmp',ws:'',ps:100,ss:[{b:''}],wt:'',loss:0,ts:[{b:''}],at:'',as:'',un:'면적/흡광도'}
 };
@@ -925,8 +927,7 @@ function historyView(){
  <div class="card navy"><div class="bar"><i style="background:#C24A35"></i><i style="background:#E3BC4B"></i><i style="background:#2F7F70"></i></div>
  <div class="row" style="justify-content:space-between;margin-top:4px"><span class="l">내 기기 DB</span><span class="tag">최신 상태</span></div>
  <div style="font-size:20px;font-weight:700">현행 약전</div><div class="l">고시 제2026-44호 · 2026.6.29</div>
- <div class="l" style="margin-top:4px">수록 품목 ${ITEMS.length.toLocaleString()}개 (미검수 자료)</div>
- <div class="l">검수완료 ${ITEMS.filter(x=>x.u).length.toLocaleString()} · 미검수 ${ITEMS.filter(x=>!x.u).length.toLocaleString()}</div></div>
+ <div class="l" style="margin-top:4px">수록 품목 ${ITEMS.length.toLocaleString()}개</div></div>
  <div class="card"><b>시행일</b><div style="font-size:14px">고시 후 3개월이 경과한 날부터 시행합니다. 다만 별표 4의 오매·초과, 별표 5의 생약시험법, 별표 6의 표준생약 확립법 및 한약(생약) 유전자 분석법은 고시한 날부터 시행합니다. <span class="note">(고시 부칙 제1조 · 정확한 일자는 원문 확인)</span></div></div>
  <h2 style="margin-top:14px">누적 이력 (개정 고시)</h2>
  <div class="tl"><div class="it cur"><b>현행 약전 · 고시 제2026-44호</b> <span class="tag">적용 중</span><div class="note">2026.6.29 · 전부개정. 보도 기준 주요 변경: PDG 국제조화 반영, 단위용량 제제 질량편차시험법과 좌제 붕해시험법을 분리·신설</div></div>
