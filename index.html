@@ -301,7 +301,7 @@ const SH={};
 async function loadItem(id){id=nid(id);if(CACHE[id])return CACHE[id];const z=IDX[id].z;if(!SH[z])SH[z]=fetch('data/s/'+z+'.json').then(r=>{if(!r.ok)throw new Error('shard '+r.status);return r.json()}).catch(e=>{delete SH[z];throw e});const o=await SH[z];Object.assign(CACHE,o);return CACHE[id]}
 
 /* ---------- 접수 서버 (Google Apps Script 웹앱 주소, https://script.google.com/macros/s/.../exec) ---------- */
-const SERVER='';
+const SERVER='https://script.google.com/macros/s/AKfycbzuolf1GudESEHkbPbFISVT4IQnFrI3UDjYE5u8V1qYIuCq_WhrMA_MBwoph-Qxrkdw/exec';
 let PUB={ok:false,loading:false,err:'',t:0},CLOSED={},COUNTS={},APPS=[],MINE=[],CANC=[],REV=0,TODAY='',ADM=null;
 ['pnb_apps','pnb_closed','pnb_courses','pnb_lock','pnb_sess','pnb_notice','pnb_pay','pnb_addcfg'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
 /* 서버가 붐벼 처리하지 못한 요청(busy)만 다시 보냄. 저장 여부를 모르는 신청은 다시 보내지 않음 */
