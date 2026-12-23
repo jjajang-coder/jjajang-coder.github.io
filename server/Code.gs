@@ -8,7 +8,7 @@
  * 암호와 개인정보는 이 코드에 적지 마세요.
  */
 const MAIL_TO = '';            // 요약 메일을 받을 주소. 비워 두면 안 보내요.
-const VER = '1.2.0';
+const VER = '1.2.1';
 const TZ = 'Asia/Seoul';
 const SH = { app: '접수', cancel: '취소', log: '기록', cfg: '설정(수정금지)', bank: '입금내역' };
 const LOGH = ['일시', '누가', '한 일', '대상', '전', '후'];
@@ -433,12 +433,32 @@ function warn_(s, open, why) {
 
 /* 시트에서 누른 것 처리. 누가 눌러도 이 코드를 설치한 계정으로 실행돼요. */
 function onSheetOpen() { syncTabs(); }
+function onOpen() { // 시트 위쪽 메뉴(도움말 옆)
+  SpreadsheetApp.getUi().createMenu('PNB PLUS').addItem('입금 맞추기', 'menuMatch').addItem('붙여 넣은 입금내역 비우기', 'menuClear').addSeparator().addItem('교육 명단 새로고침', 'menuSync').addToUi();
+}
+function menuMatch() {
+  const ui = SpreadsheetApp.getUi(), s = sh_(SH.bank); go_(SH.bank);
+  const r = lock_(function () { return bankRun_(s, false); });
+  if (!r.ok) return ui.alert(r.msg);
+  const look = r.look ? '\n직접 확인할 것 ' + r.look + '건 (노랑·빨강)' : '';
+  if (!r.k) return ui.alert('새로 맞는 입금이 없어요.' + look);
+  if (ui.alert('입금 맞추기', '이름, 뒤 4자리, 금액이 모두 맞는 학생 ' + r.k + '명 (초록)' + look + '\n\n초록 ' + r.k + '명을 입금확인으로 체크할까요?', ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
+  ui.alert(lock_(function () { return bankRun_(s, true); }).msg);
+}
+function menuClear() {
+  const ui = SpreadsheetApp.getUi(), s = sh_(SH.bank); go_(SH.bank);
+  if (ui.alert('입금내역 비우기', '붙여 넣은 내용을 지울까요? 이미 체크된 입금확인은 그대로예요.', ui.ButtonSet.YES_NO) === ui.Button.YES) bankClear_(s);
+}
+function menuSync() {
+  const r = lock_(function () { dirty_('*'); sync_(true); return { ok: true }; });
+  SpreadsheetApp.getUi().alert(r.ok ? '교육 명단을 새로 정리했어요.' : r.msg);
+}
+function go_(n) { const a = SpreadsheetApp.getActiveSpreadsheet(); a.setActiveSheet(a.getSheetByName(n)); }
 function onSheetEdit(e) {
   const g = e && e.range; if (!g) return;
-  const s = g.getSheet(), n = s.getName(), one = g.getNumRows() === 1 && g.getNumColumns() === 1, on = String(e.value).toUpperCase() === 'TRUE';
+  const s = g.getSheet(), n = s.getName(), one = g.getNumRows() === 1 && g.getNumColumns() === 1;
   const say = function (m) { try { e.source.toast(m, 'PNB PLUS', 8); } catch (x) { /* 안내가 안 떠도 처리는 끝난 상태 */ } };
   if (n === SH.app) return dirty_('*');
-  if (n === SH.bank) { if (one && on && g.getRow() === 1) bankBtn_(s, g, say); return; }
   const map = tabs_(), cid = Object.keys(map).filter(function (k) { return map[k] === s.getSheetId(); })[0];
   if (!cid || g.getColumn() !== 1) return;
   const r = lock_(function () {
@@ -466,19 +486,11 @@ function editor_(e) {
 const BK = { row: 4, col: 4, w: 15 }; // 붙여넣는 자리 D4부터 15칸
 function bankSetup_(ss) {
   const isNew = !ss.getSheetByName(SH.bank), s = isNew ? ss.insertSheet(SH.bank) : ss.getSheetByName(SH.bank);
-  if (isNew) { s.getRange('A1:C1').insertCheckboxes(); s.setFrozenRows(3); [240, 90, 90].forEach(function (w, i) { s.setColumnWidth(i + 1, w); }); }
-  s.getRange(1, 4).setValue('← 왼쪽 체크칸이 버튼이에요. 한 번에 하나씩 눌러 주세요.');
-  s.getRange(2, 1, 1, 4).setValues([['① 맞춰 보기', '② 초록 확정', '③ 비우기', '아래 D4 칸에 은행 입금내역을 제목 줄까지 붙여 넣으세요']]).setFontWeight('bold').setBackground(HUE.sess);
+  if (isNew) { s.setFrozenRows(3); [260, 90, 90].forEach(function (w, i) { s.setColumnWidth(i + 1, w); }); }
+  s.getRange('A1:D2').clearDataValidations().clearContent();
+  s.getRange(1, 1, 2, 4).setValues([['쓰는 법', '', '', '① 아래 D4 칸에 은행 입금내역을 제목 줄까지 붙여 넣기   ② 맨 위 메뉴(도움말 옆) PNB PLUS → 입금 맞추기'],
+    ['초록 = 맞음   노랑·빨강 = 직접 확인', '', '', '노랑·빨강은 통장을 보고 교육 탭에서 직접 체크해 주세요.']]).setFontWeight('bold').setBackground(HUE.sess);
   s.getRange(3, 1, 1, 3).setValues([['결과', '접수번호', '이름']]).setFontWeight('bold').setBackground(HUE.head);
-}
-function bankBtn_(s, g, say) {
-  const k = g.getColumn(); if (k > 3) return;
-  const r = lock_(function () {
-    if (k === 3) { bankClear_(s); return { ok: true, msg: '붙여 넣은 내용을 비웠어요.' }; }
-    return bankRun_(s, k === 2);
-  });
-  g.setValue(false);
-  say(r.msg);
 }
 function bankClear_(s) {
   const n = s.getMaxRows() - BK.row + 1; if (n < 1) return;
@@ -488,15 +500,15 @@ function bankRun_(s, commit) {
   const n = s.getLastRow() - BK.row + 1; if (n < 1) return no_('D4 칸에 입금내역을 먼저 붙여 넣어 주세요.');
   const old = s.getRange(BK.row, 1, n, 3).getDisplayValues(), T = s.getRange(BK.row, BK.col, n, BK.w).getDisplayValues();
   const R = match_(T, rows_(), readCfg_()); if (!R) return no_('제목 줄을 찾지 못했어요. "입금액"이 적힌 제목 줄까지 같이 붙여 넣어 주세요.');
-  let k = 0, look = 0;
+  let k = 0, look = 0, by = ''; try { by = ' (' + Session.getEffectiveUser().getEmail() + ')'; } catch (x) { /* 알 수 없으면 비워 둠 */ }
   if (commit) R.forEach(function (x, i) { // 화면에 초록으로 보였던 학생만 확정
     if (x.k !== 'ok') return;
-    if (old[i][1] === x.a.id && /^맞음/.test(old[i][0])) { setPay_(x.a, '입금확인', '입금내역 맞추기', true); x.t = '입금확인 완료'; k++; }
+    if (old[i][1] === x.a.id && /^맞음/.test(old[i][0])) { setPay_(x.a, '입금확인', '입금 맞추기' + by, true); x.t = '입금확인 완료'; k++; }
   });
   R.forEach(function (x) { if (x.k === 'bad' || x.k === 'said') look++; else if (!commit && x.k === 'ok') k++; });
   s.getRange(BK.row, 1, n, 3).setNumberFormat('@').setValues(R.map(function (x) { return [x.t, x.a ? x.a.id : '', x.a ? safe_(x.a.name) : '']; })).setBackgrounds(R.map(function (x) { const c = x.k ? HUE[x.k] : HUE.no; return [c, c, c]; }));
-  if (commit) { if (k) sync_(true); return { ok: true, msg: k ? k + '명 입금확인했어요. 노랑·빨강은 교육 탭에서 직접 체크해 주세요.' : '확정할 초록 줄이 없어요. ① 맞춰 보기를 먼저 눌러 주세요.' }; }
-  return { ok: true, msg: '맞음 ' + k + '건, 직접 볼 것 ' + look + '건이에요. 초록이 맞으면 ②를 눌러 주세요.' };
+  if (commit) { if (k) sync_(true); return { ok: true, msg: k ? k + '명 입금확인했어요. 교육 탭과 앱에도 체크됐어요.' : '체크할 학생이 없어요. 다시 맞춰 봐 주세요.' }; }
+  return { ok: true, k: k, look: look };
 }
 /* 한 줄씩 결과: ok 초록(이름+뒤 4자리+금액 일치) / said 노랑(사람이 확인) / bad 빨강(금액 다름, 중복) / gray 이미 확인됨 */
 function match_(T, all, cfg) {
