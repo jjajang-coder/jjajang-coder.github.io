@@ -8,7 +8,7 @@
  * 암호와 개인정보는 이 코드에 적지 마세요.
  */
 const MAIL_TO = '';            // 요약 메일을 받을 주소. 비워 두면 안 보내요.
-const VER = '1.3.1';
+const VER = '1.4.0';
 const FIRST_CODE = '';          // 비워 두면 지금 암호 그대로. 적어 두면 setup 때 한 번만 이 암호로 바뀌어요.
 const TZ = 'Asia/Seoul';
 const SH = { app: '접수', cancel: '취소', log: '기록', cfg: '설정(수정금지)', bank: '입금내역' };
@@ -202,7 +202,7 @@ function apply_(q) {
   const rq = c.req && cfg.courses.filter(function (x) { return x.id === c.req; })[0];
   if (c.req && !rq) return no_('지금은 신청을 받을 수 없어요. 운영자에게 문의해 주세요.');
   if (rq && !all.some(function (a) { return a.course === rq.id && dig_(a.tel) === tel; })) return no_('이 교육은 "' + rq.name + '" 신청자만 신청할 수 있어요. 그 교육에 신청한 연락처로 입력해 주세요.');
-  if (shut_(cfg, s, all)) return Object.assign(pub_(cfg, all), no_('방금 마감된 차수예요. 다른 차수를 선택해 주세요.', 'full'));
+  if (shut_(cfg, s, all)) return Object.assign(pub_(cfg, all), no_(soon_(s) ? '아직 접수를 시작하지 않은 차수예요.' : '방금 마감된 차수예요. 다른 차수를 선택해 주세요.', 'full'));
   const adds = c.add && c.add.on ? (c.addons || []).filter(function (x) { return x.on !== false && (q.add || []).indexOf(x.id) >= 0; }) : [];
   const amt = adds.reduce(function (m, x) { return m + (+x.price || 0); }, 0), fee = c.payOn === false ? 0 : +(c.pay && c.pay.fee) || 0;
   const t = now_(), a = { id: newId_(tel, all), at: t, cname: c.name, label: s.label + ' ' + s.date, name: name, tel: fmtTel_(tel), email: email, pw: pw,
@@ -237,7 +237,7 @@ function change_(q) {
   const cfg = readCfg_(), c = cfg.courses.filter(function (y) { return y.id === x.course; })[0];
   const s = c && c.sessions.filter(function (y) { return y.id === +q.sess; })[0];
   if (!s || s.id === x.sess) return no_('변경할 차수를 다시 선택해 주세요.');
-  if (shut_(cfg, s, a.all)) return no_('이 차수는 마감됐어요.', 'full');
+  if (shut_(cfg, s, a.all)) return no_(soon_(s) ? '아직 접수를 시작하지 않은 차수예요.' : '이 차수는 마감됐어요.', 'full');
   const to = s.label + ' ' + s.date, h = x.hist.concat([{ at: now_(), from: x.label, to: to }]);
   cell_(x, 'label', to); cell_(x, 'sess', String(s.id)); cell_(x, 'hist', JSON.stringify(h));
   cell_(x, 'histt', h.map(function (y) { return y.at + ' ' + y.from + ' → ' + y.to; }).join('\n'));
@@ -497,13 +497,13 @@ function draw_(c, cfg, all, gone, map, wide) {
   const cap = c.sessions.reduce(function (m, x) { return m + x.cap; }, 0), num = function (L, k) { return L.filter(function (a) { return k ? a[k] : !a.paid && !a.said; }).length; };
   const fee = +(c.pay && c.pay.fee) || 0, X = gone.filter(function (a) { return a.course === c.id; }).reverse();
   line([c.name], HUE.sess, true);
-  line(['', c.on === false ? '비공개' : '공개 중', '교육비', !pay ? '없음' : fee ? fee : '별도 안내', '총 접수', A.length + ' / ' + cap, pay ? '입금확인 ' + num(A, 'paid') : '', pay ? '확인중 ' + num(A, 'said') : '', pay && num(A, 'warn') ? '확인 필요 ' + num(A, 'warn') : '', X.filter(function (a) { return a.refund === BACK; }).length ? '환불대기 ' + X.filter(function (a) { return a.refund === BACK; }).length : '']);
+  line(['', c.on === false ? '비공개' : '공개 중', (c.pay && c.pay.label) || '교육비', !pay ? '없음' : fee ? fee : '별도 안내', '총 접수', A.length + ' / ' + cap, pay ? '입금확인 ' + num(A, 'paid') : '', pay ? '확인중 ' + num(A, 'said') : '', pay && num(A, 'warn') ? '확인 필요 ' + num(A, 'warn') : '', X.filter(function (a) { return a.refund === BACK; }).length ? '환불대기 ' + X.filter(function (a) { return a.refund === BACK; }).length : '']);
   line([false, '← 누르면 새로고침', '', '', '마지막 정리', now_()], HUE.gray, false, true);
   line([]);
-  line(['', '차수', '상태', '정원', '날짜', '시간', '접수', '남은 자리', '입금확인', '확인중', '입금대기'], HUE.head, true);
+  line(['', '차수', '상태', '정원', '날짜', '시간', '접수', '남은 자리', '입금확인', '확인중', '입금대기', '접수시작일', '접수마감일'], HUE.head, true);
   c.sessions.forEach(function (x) {
     const L = A.filter(function (a) { return a.sess === x.id; });
-    line(['', x.label, shut_(cfg, x, all) ? '마감' : '열림', x.cap, x.date, x.time, L.length, Math.max(0, x.cap - L.length)].concat(pay ? [num(L, 'paid'), num(L, 'said'), num(L)] : ['', '', '']));
+    line(['', x.label, !shut_(cfg, x, all) ? '열림' : !cfg.closed[x.id] && soon_(x) ? '예정' : '마감', x.cap, x.date, x.time, L.length, Math.max(0, x.cap - L.length)].concat(pay ? [num(L, 'paid'), num(L, 'said'), num(L)] : ['', '', '']).concat([x.open || '', x.due || '']));
   });
   c.sessions.forEach(function (x) {
     const L = A.filter(function (a) { return a.sess === x.id; }); if (!L.length) return;
@@ -727,11 +727,11 @@ function diff_(o, n) {
     p.sessions.forEach(function (x) { if (!by(c.sessions, x.id)) L.push(['차수 삭제', N, x.label + ' ' + x.date, '']); });
     c.sessions.forEach(function (x) {
       const y = by(p.sessions, x.id), t = N + ' ' + x.label; if (!y) { L.push(['차수 추가', t, '', x.date + ' 정원 ' + x.cap]); return; }
-      add('차수명', t, y.label, x.label); add('날짜', t, y.date, x.date); add('시간', t, y.time, x.time); add('정원', t, y.cap, x.cap);
+      add('차수명', t, y.label, x.label); add('날짜', t, y.date, x.date); add('시간', t, y.time, x.time); add('정원', t, y.cap, x.cap); add('접수시작일', t, y.open || '', x.open); add('접수마감일', t, y.due || '', x.due);
       add('마감', t, (o.closed || {})[x.id] ? '마감' : '열림', n.closed[x.id] ? '마감' : '열림');
     });
     const nt = function (c) { const z = c.notice || {}; return [z.title].concat((z.lines || []).map(function (l) { return l.join(': '); })).join(' / '); };
-    add('공지', N, nt(p), nt(c)); add('입금 안내', N, yn(p.payOn !== false), yn(c.payOn !== false));
+    add('공지', N, nt(p), nt(c)); add('입금 안내', N, yn(p.payOn !== false), yn(c.payOn !== false)); add('금액 이름', N, (p.pay || {}).label || '교육비', c.pay.label || '교육비');
     [['bank', '은행'], ['acct', '계좌번호'], ['holder', '예금주'], ['fee', '교육비'], ['note', '입금 안내 문구']].forEach(function (k) { add(k[1], N, (p.pay || {})[k[0]], c.pay[k[0]]); });
     add('할인혜택', N, yn(p.add && p.add.on), yn(c.add.on));
     const ad = function (x) { return x ? x.name + ' 정가 ' + x.list + ' 할인가 ' + x.price + ' ' + yn(x.on !== false) : ''; };
@@ -769,10 +769,12 @@ function cleanCfg_(q) {
       mode: ['apply', 'approve', 'info'].indexOf(c.mode) >= 0 ? c.mode : 'apply', info: txt_(c.info, 500), keep: txt_(c.keep, 100), org: txt_(c.org, 100),
       sessions: (c.sessions || []).slice(0, 200).map(function (s) {
         if (!(n(s.id) > 0) || seen['s' + n(s.id)] || !/^\d{4}-\d\d-\d\d \(.\)(~\d\d-\d\d \(.\))?$/.test(s.date)) bad = true; seen['s' + n(s.id)] = 1;
-        return { id: n(s.id), label: txt_(s.label, 40), date: String(s.date), time: txt_(s.time, 60), cap: Math.max(1, n(s.cap)) };
+        const D = /^\d{4}-\d\d-\d\d$/, op = D.test(s.open || '') ? s.open : '', du = D.test(s.due || '') ? s.due : '';
+        if ((du && du > String(s.date).slice(0, 10)) || (op && op > (du || String(s.date).slice(0, 10)))) bad = true;
+        return { id: n(s.id), label: txt_(s.label, 40), date: String(s.date), time: txt_(s.time, 60), cap: Math.max(1, n(s.cap)), open: op, due: du, need: s.need === true };
       }),
       notice: { title: txt_(nt.title, 100), lines: (nt.lines || []).slice(0, 30).map(function (l) { return [txt_(l[0], 30), txt_(l[1], 500)]; }), at: nt.at ? txt_(nt.at, 20) : null },
-      pay: { bank: txt_(p.bank, 30), acct: txt_(p.acct, 40).replace(/['"\\<>]/g, ''), holder: txt_(p.holder, 40), fee: n(p.fee), note: txt_(p.note, 300) },
+      pay: { bank: txt_(p.bank, 30), acct: txt_(p.acct, 40).replace(/['"\\<>]/g, ''), holder: txt_(p.holder, 40), label: p.label === '보험료' ? '보험료' : '교육비', fee: n(p.fee), note: txt_(p.note, 300) },
       add: { on: !!(c.add && c.add.on) },
       addons: (c.addons || []).slice(0, 30).map(function (x) { if (!idOk.test(x.id)) bad = true; return { id: String(x.id), name: txt_(x.name, 60).replace(/[<>&"]/g, ''), list: n(x.list), price: n(x.price), on: x.on !== false }; }),
       fields: { school: f.school !== false, email: f.email !== false, sel: f.sel !== false, memo: f.memo !== false } };
@@ -796,7 +798,9 @@ function view_(a) { return { id: a.id, at: a.at, sess: a.sess, label: a.label, n
 function admView_(a) { return Object.assign(view_(a), { how: a.how, warn: a.warn }); } // 학생에게는 보내지 않는 것까지
 function gone_(a) { return { id: a.id, at: a.at, cname: a.cname, label: a.label, name: a.name, addn: a.addn, sum: a.sum, pay: a.payt, cat: a.cat, by: a.by === '학생' ? '본인' : '운영자', why: a.why, refund: a.refund, acct: hideAcct_(a), ramt: a.ramt, rat: a.rat }; }
 function admGone_(a) { return Object.assign(gone_(a), { by: a.by, course: a.course, tel: a.tel, email: a.email, school: a.school, sel: a.sel, memo: a.memo, pw: a.pw, rmemo: a.rmemo, rby: a.rby }); }
-function shut_(cfg, s, all) { return !!cfg.closed[s.id] || s.date.slice(0, 10) < now_().slice(0, 10) || all.filter(function (a) { return a.sess === s.id; }).length >= s.cap; }
+// 새로 만든 차수(need)는 접수마감일을 넣어야 열려요. 예전 차수는 마감일이 없으면 교육 시작일까지 받아요.
+function soon_(s) { return !!s.open && s.open > now_().slice(0, 10); }
+function shut_(cfg, s, all) { const t = now_().slice(0, 10); return !!cfg.closed[s.id] || s.date.slice(0, 10) < t || (!!s.due && s.due < t) || (!!s.need && !s.due) || soon_(s) || all.filter(function (a) { return a.sess === s.id; }).length >= s.cap; }
 function no_(m, code) { return { ok: false, code: code || 'input', msg: m }; }
 function bad_() { return no_((CacheService.getScriptCache().get('ADMF') || '').split(',').length >= 20 ? '관리자 암호를 여러 번 틀려 잠겼어요. 10분 뒤에 다시 시도해 주세요. 그동안 구글 시트는 쓸 수 있어요.' : '관리자 암호가 맞지 않아요.', 'admin'); }
 function dig_(t) { return String(t || '').replace(/\D/g, ''); }

@@ -2,11 +2,11 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>PNB PLUS 약전 시험법</title>
-<meta name="claude:search" content="대한민국약전 시험법을 성분명·화학명·분자식·CAS로 검색해 카드로 보여주는 웹 앱. 내 메소드 저장, 농도 계산기 5종, 교육 신청과 내 신청 확인, 개정 이력을 한 페이지에서 눌러볼 수 있다. 네이비 바탕에 코랄·옐로·틸 포인트의 모바일·PC 겸용 화면.">
+<title>PNB PLUS</title>
+<meta name="claude:search" content="PNB PLUS 교육 신청과 내 신청 확인, 교육자료(GMP 용어, 약전, 계산기, 정량 계산, 내 메소드, 문제 해결)를 볼 수 있는 모바일·PC 겸용 웹 앱.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="대한민국약전 시험법, GMP 용어집, 계산기, 교육 신청">
-<meta property="og:type" content="website"><meta property="og:site_name" content="PNB PLUS"><meta property="og:title" content="PNB PLUS"><meta property="og:description" content="대한민국약전 시험법 · GMP 용어집 · 계산기 · 교육 신청"><meta property="og:url" content="https://pnbplus.pages.dev/"><meta property="og:image" content="https://pnbplus.pages.dev/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="교육 신청과 교육자료">
+<meta property="og:type" content="website"><meta property="og:site_name" content="PNB PLUS"><meta property="og:title" content="PNB PLUS"><meta property="og:description" content="교육 신청과 교육자료"><meta property="og:url" content="https://pnbplus.pages.dev/"><meta property="og:image" content="https://pnbplus.pages.dev/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="PNB PLUS">
 <style>
 @font-face{font-family:'S-Core Dream';font-weight:400;font-style:normal;font-display:swap;src:url('fonts/SCDreamRegular.woff2') format('woff2')}
@@ -250,6 +250,110 @@ textarea{height:auto;padding:10px 12px;line-height:1.5}
 .foot{text-align:center;padding:6px 0 96px;font-size:12px}.foot a{color:#9AA1BD;padding:10px 14px;display:inline-block}
 @media(min-width:900px){.foot{padding-bottom:30px}}
 .pck{display:inline-flex;align-items:center;gap:6px;min-height:36px;margin:0;font-weight:700;white-space:nowrap;cursor:pointer;color:inherit}.pck input{width:22px;height:22px;margin:0;accent-color:#2F7F70}.stp{display:flex;margin:12px 0 4px}.stp div{flex:1;text-align:center;font-size:13px;color:var(--mute);position:relative}.stp div+div:before{content:'';position:absolute;top:12px;right:50%;width:100%;height:2px;background:#D5DBEF}.stp i{position:relative;z-index:1;display:block;width:26px;height:26px;line-height:26px;margin:0 auto 4px;border-radius:50%;background:#E8EBF5;color:var(--mute);font-style:normal;font-weight:700}.stp .d+div:before{background:var(--teal)}.stp .d i,.stp .c i{background:var(--teal);color:#fff}.stp .c{font-weight:700;color:var(--ink)}.stp .w i{background:var(--coral)}
+/* ===== 1.4.0 : 홈·교육자료·목록 (약전 검색 화면은 unslop, @heydamir, CC BY 4.0 방식으로 다듬음) ===== */
+.top:after{background:linear-gradient(90deg,#C24A35 0 33.34%,#E3BC4B 33.34% 66.67%,#2F7F70 66.67%)}
+.nav a{font-size:12px;min-height:56px;justify-content:center}.foot a{color:var(--mute)}
+#view :is(h1,h2,b,small,p){word-break:keep-all;overflow-wrap:anywhere}
+.nav a:focus-visible,.side a:focus-visible,#view :is(a,button):focus-visible{outline:2px solid #C24A35;outline-offset:2px}
+.back{min-height:36px}
+.ic{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--navyT);color:var(--navy)}
+.ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.hm{position:relative;background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px 20px 20px;margin-bottom:12px}
+.hm .hl{position:absolute;right:16px;top:20px;width:104px;height:128px}
+.hm .hx{min-height:140px;padding-right:112px}
+.hm p{margin:0}.hm h1{font-size:26px;line-height:34px;margin:4px 0 8px;color:var(--ink)}
+.hm .hl1{font-size:15px;color:var(--mute)}.hm .hl1 b{color:#A53A28}
+.hm .hd{font-size:14px;line-height:22px;color:#4A5170}
+.hm .btn{width:100%;height:52px;font-size:16px;margin-top:20px}
+.lks{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.lk{display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:72px}.lk+.lk{border-top:1px solid var(--line)}.lk:hover,.tl1:hover{background:#FAFBFE}
+.lk>span:nth-child(2){flex:1;min-width:0}.lk b{display:block;font-size:16px}.lk small{display:block;font-size:13px;color:var(--mute)}
+.lk .ar{flex:none;width:18px;height:18px;fill:none;stroke:#6B7290;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tl6{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:clamp(124px,calc((100dvh - 316px)/3),200px);gap:12px;margin:16px 0}
+.tl1{justify-content:center}.tl1 .ic{width:56px;height:56px;border-radius:16px}.tl1 .ic svg{width:28px;height:28px}
+.tl1{display:flex;flex-direction:column;align-items:center;text-align:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px}
+.tl1 b{font-size:17px;margin-top:12px}.tl1 small{font-size:13px;line-height:18px;color:var(--mute);margin-top:2px}
+.cs{display:flex;gap:12px}.cs>div{flex:1;min-width:0}
+.us{--ink2:#4A5170;--hair:rgba(20,26,51,.1);word-break:keep-all;overflow-wrap:anywhere}
+.us button{cursor:pointer}
+.us .seg{background:none;border-radius:0;padding:0;gap:20px;border-bottom:1px solid var(--hair);margin-bottom:16px}
+.us .seg button{border:0;background:none;padding:8px 0 12px;min-height:44px;font-size:15px;color:var(--ink2);margin-bottom:-1px;border-bottom:2px solid transparent}
+.us .seg button.on{color:var(--ink);font-weight:700;border-bottom-color:#C24A35}
+.us .sub{font-size:14px;line-height:20px;margin:4px 0 16px;color:var(--ink2)}
+.us .sbox{display:flex;align-items:center;gap:8px;height:52px;padding:0 4px 0 16px;background:#fff;border:1px solid #868DA8;border-radius:12px}
+.us .sbox:focus-within{border-color:#C24A35;outline:2px solid #C24A35;outline-offset:-2px}
+.us .sbox svg{flex:none;width:18px;height:18px;stroke:var(--ink2);fill:none;stroke-width:1.75;stroke-linecap:round}
+.us .sbox input[type=text]{flex:1;min-width:0;width:auto;height:48px;border:0;outline:0;padding:0;background:none;border-radius:0;font-size:16px}
+.us .sbox input::placeholder{color:#5B6385;opacity:1}
+.us .go,.us .clr{flex:none;height:44px;padding:0 20px;border:0;border-radius:8px;background:#C24A35;color:#fff;font-weight:700;font-size:14px}
+.us .go:hover{background:#A93D2A}.us .clr{background:none;color:var(--ink2);font-weight:500;padding:0 12px}
+.us .ex{display:flex;flex-wrap:wrap;gap:0 16px;margin:4px 0 12px;padding-left:16px;font-size:13px;color:var(--ink2)}
+.us .ex>*{line-height:32px}
+.us .ex button{border:0;background:none;padding:0;color:var(--ink);text-decoration:underline;text-decoration-color:#A9AEC4;text-underline-offset:4px}
+.us .flt{display:grid;grid-template-columns:32px 1fr;gap:4px 8px;align-items:start}
+.us .flt>span{font-size:13px;line-height:36px;color:var(--ink2)}
+.us .opt{display:flex;flex-wrap:wrap;gap:4px}
+.us .opt button{height:36px;padding:0 10px;border:0;border-radius:8px;background:none;font-size:13.5px;color:var(--ink2)}
+.us .opt button:hover{background:#ECEEF5}
+.us .opt button[aria-pressed=true]{background:#DFE2EE;color:var(--ink);font-weight:700}
+.us #sbody{margin:24px 0}
+.us #sbody>.note{margin:0 0 8px!important;font-size:14px;color:var(--ink2)}
+.us .gh{align-items:baseline;justify-content:flex-start;gap:8px;margin:24px 0 8px!important;font-size:16px;line-height:24px;color:var(--ink)}
+.us #sbody>.gh:first-child{margin-top:0!important}
+.us .gh span{font-size:14px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.us .rw{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:0;padding:0 4px 0 0}
+.us .rw>a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;min-height:68px;padding:12px 8px 12px 16px}
+.us .rw>a:focus-visible{outline-offset:-2px!important}
+.us .rw .nm{font-size:16px;line-height:24px}.us .rw .en{font-size:13px;line-height:20px;color:var(--ink2)}.us .rw .fo{display:none}
+.us .mt{display:flex;gap:4px;justify-content:flex-end}
+.us .mt i{font-style:normal;font-size:12px;line-height:20px;padding:0 6px;border-radius:4px;background:#ECEEF5;color:#3A4163;white-space:nowrap}
+.us .fav{width:44px;height:44px;border:0;background:none;border-radius:8px;display:grid;place-items:center;padding:0}
+.us .fav svg{width:20px;height:20px;fill:none;stroke:#6B7290;stroke-width:1.5;stroke-linejoin:round}
+.us .fav[aria-pressed=true] svg{fill:#E3A92B;stroke:#B98412}
+.us>.note{font-size:13px;line-height:22px;color:var(--ink2);margin-top:16px}
+.us .chob{padding:12px 0 8px}
+.us .cho{border-radius:8px;min-width:36px;height:36px}.us .cho.on{background:#DFE2EE;border-color:#DFE2EE;color:var(--ink)}
+.us .tsd summary .note{display:block;font-size:13px;font-weight:400}
+.us .tsd .btn{margin:4px 0 14px}
+.us .df{margin:0 0 10px;font-size:15px;line-height:1.7}.us .ez{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:var(--tealT);color:#1F5F54;font-size:14px}
+.us .sr{margin:0 0 12px;font-size:13px;color:var(--ink2)}.us .sr a{display:inline-block;padding:3px 0;margin-right:10px;color:var(--navy);text-decoration:underline;text-underline-offset:3px}
+.us .pr{padding:14px 16px;border-bottom:1px solid var(--line)}.us .pr:last-child{border:0}.us .pr p{margin:2px 0 0;font-size:14px;color:var(--ink2)}
+.us .pr button{border:0;background:none;padding:6px 0;margin-right:16px;font-size:15.5px;font-weight:700;color:var(--navy);text-decoration:underline;text-decoration-color:#A9AEC4;text-underline-offset:4px}
+@media(min-width:600px){.tl6{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:auto}.tl1{padding:28px 12px 24px}}
+@media(min-width:900px){
+.hm{padding:32px}.hm .hl{right:40px;top:28px;width:136px;height:168px}.hm .hx{padding-right:200px;min-height:152px}.hm h1{font-size:30px;line-height:40px}.hm .btn{width:auto;min-width:220px}
+.us .rw>a{grid-template-columns:minmax(0,1fr) 184px 96px;gap:16px}
+.us .rw .fo{display:block;font-size:13px;line-height:20px;color:var(--ink2)}.us .rw .fo sub{font-size:.75em;line-height:0}}
+/* 품목 상세 */
+.ud .back{color:var(--ink2)}
+.ud .hd{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.ud .hd h1{font-size:28px;line-height:36px;margin:0;color:var(--ink);min-width:0}
+.ud .hd .fav{margin:-4px -8px 0 0;flex:none}.ud .hd .fav svg{width:24px;height:24px}
+.ud .sub{margin-bottom:12px}
+.ud .meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;line-height:22px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.ud .acts{margin:16px 0 0}
+.ud .ab{border-color:var(--hair);border-radius:12px;gap:4px;padding:12px 0;font-size:13px;line-height:20px}
+.ud .ab svg{width:20px;height:20px;stroke:var(--ink2);stroke-width:1.75}
+.ud .ab:hover{background:#F8F9FC}
+.ud .ab:first-child{border-color:#C24A35;font-weight:700}.ud .ab:first-child:hover{background:#A93D2A}.ud .ab:first-child svg{stroke:#fff}
+.ud .tb2{display:flex;gap:16px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--hair);margin:24px 0 16px}
+.ud .tb2::-webkit-scrollbar{display:none}
+.ud .tb2 button{flex:none;border:0;background:none;padding:0;height:44px;font-size:14px;color:var(--ink2);border-bottom:2px solid transparent;white-space:nowrap}
+.ud .tb2 button[aria-selected=true]{color:var(--ink);font-weight:700;border-bottom-color:#C24A35}
+.ud .tb2 button:focus-visible{outline-offset:-2px!important}
+.ud .tb2 button:disabled{color:#8A90AA;cursor:default}
+.ud .card{border-color:var(--hair);border-radius:12px;box-shadow:none}
+.ud .card.bd{padding:0 16px}
+.ud .blk{border:0;border-radius:0;background:none;padding:20px 0;margin:0}
+.ud .blk+.blk{border-top:1px solid var(--hair)}
+.ud .bh b{font-size:16px;line-height:24px}
+.ud .bn{width:auto;min-width:16px;height:24px;border-radius:0;background:none;color:var(--ink2);font-size:14px;justify-content:flex-start;font-variant-numeric:tabular-nums}
+.ud .blk .tag{margin:0;font-weight:400;font-size:12px;line-height:20px;padding:0 6px;border-radius:4px;background:#ECEEF5;color:#3A4163}
+.ud .sh{font-size:14px;line-height:20px;color:var(--ink);margin:12px 0 4px}
+.ud .kv2 th,.ud table.kv th,.ud .pp,.ud .src{color:var(--ink2)}
+.ud .kv2 td,.ud .kv2 th{border-bottom:1px solid var(--hair)}.ud .kv2 tr:last-child th{border-bottom:0}
+.ud table.kv tr:last-child :is(td,th){border-bottom:0}
+@media(min-width:900px){.ud .tb2{gap:24px}.ud .card.bd{padding:0 24px}}
 </style>
 </head>
 <body>
@@ -258,7 +362,6 @@ textarea{height:auto;padding:10px 12px;line-height:1.5}
 <div class="app">
 <aside class="side" id="side"></aside>
 <main class="main">
-<div class="demo" id="demo">시험에 쓰기 전에 원문을 꼭 참고하세요 · 내 메소드는 이 브라우저에만 저장돼요 <b style="cursor:pointer;margin-left:8px" onclick="this.parentNode.classList.remove('show')">확인 ✕</b></div>
 <div class="wrap" id="view"></div>
 <div class="foot" id="foot"><a href="#admin">관리자</a></div>
 </main>
@@ -284,15 +387,22 @@ home:'<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"
 methods:'<svg viewBox="0 0 24 24"><path d="M9 3h6"/><path d="M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg>',
 calc:'<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg>',
 apply:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 2v4M16 2v4M4 10h16M9 15l2 2 4-4"/></svg>',
-history:'<svg viewBox="0 0 24 24"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/></svg>'};
-const NAV=[['home','홈'],['search','약전'],['calc','도구'],['apply','교육']];
-function brand(){return '<div class="brand"><div class="mk">'+lg()+'</div><div>'+wm(112)+'<small>약전 시험법</small></div></div>'}
+history:'<svg viewBox="0 0 24 24"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/></svg>',
+edu:'<svg viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.500 3 4.500v13.500c4 0 7 .5 9 2 2-1.500 5-2 9-2V4.500c-4 0-7 .5-9 2z"/><path d="M12 6.500V20"/></svg>',
+terms:'<svg viewBox="0 0 24 24"><path d="M5 19V5a2 2 0 0 1 2-2h12v18H7a2 2 0 0 1 0-4h12"/><path d="M9 7.500h6M9 11h4"/></svg>',
+kp:'<svg viewBox="0 0 24 24"><path d="M10.500 20.500l10-10a4.950 4.950 0 1 0-7-7l-10 10a4.950 4.950 0 1 0 7 7z"/><path d="M8.500 8.500l7 7"/></svg>',
+memo:'<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/><path d="M9.500 8h5M9.500 11.500h5"/></svg>',
+fix:'<svg viewBox="0 0 24 24"><path d="M14.700 6.300a1 1 0 0 0 0 1.400l1.600 1.600a1 1 0 0 0 1.400 0l3.770-3.770a6 6 0 0 1-7.940 7.940l-6.910 6.910a2.120 2.120 0 0 1-3-3l6.910-6.910a6 6 0 0 1 7.940-7.940l-3.760 3.760z"/></svg>',
+mine:'<svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 2.500h6v3H9zM9 13.500l2 2 4-4"/></svg>'};
+const icB=k=>`<span class="ic" aria-hidden="true">${ICON[k]}</span>`;
+const NAV=[['home','홈'],['apply','교육신청'],['edu','교육자료']];
+function brand(){return '<div class="brand"><div class="mk">'+lg()+'</div><div>'+wm(112)+'</div></div>'}
 
 /* ---------- 약전 데이터: 목록(idx.json) + 품목별 파일(data/i/<id>.json), 필요할 때 불러옴 ---------- */
 let ITEMS=[];const IDX={};
 const ID_MAP={glucosamine:'glucosamine-sulfate-crystallized',gliclazide:'gliclazide',glycyrrhizinate:'dipotassium-glycyrrhizinate'};
 const nid=id=>ID_MAP[id]||id;
-const APP_VER='1.3.1';
+const APP_VER='1.4.0';
 const byId=id=>IDX[nid(id)];
 const CACHE={};
 async function loadIdx(){
@@ -337,7 +447,7 @@ addEventListener('beforeunload',e=>{if(dirty())e.preventDefault()});
 const shortD=d=>{const m1=d.match(/^(\d{4})-(\d\d)-(\d\d) \(.\)$/);if(m1)return (m1[1]==='2026'?'':m1[1].slice(2)+'/')+m1[2]+'/'+m1[3];const m=d.match(/^(\d{4})-(\d\d)-(\d\d) \(.\)~(\d\d)-(\d\d)/);return m?(m[1]==='2026'?'':m[1].slice(2)+'/')+m[2]+'/'+m[3]+'~'+m[4]+'/'+m[5]:d};
 const won=n=>Number(n).toLocaleString()+'원';
 const clone=o=>JSON.parse(JSON.stringify(o));
-const PAY0={bank:'',acct:'',holder:'',fee:0,note:'입금자명은 "이름+연락처 뒤 4자리"로 해 주세요. (예: 홍길동5678)'};
+const PAY0={label:'교육비',bank:'',acct:'',holder:'',fee:0,note:'입금자명은 "이름+연락처 뒤 4자리"로 해 주세요. (예: 홍길동5678)'};
 const FIELDS0={school:true,email:true,sel:true,memo:true};
 function newCourse(id,name){return{id,name,on:false,payOn:true,req:'',mode:'apply',info:'',keep:'',org:'',sessions:[],notice:{title:name+' 신청 안내',lines:[['일정',''],['정원',''],['신청','아래에서 차수를 고르고 신청 정보를 입력해 주세요'],['안내','']],at:null},pay:clone(PAY0),add:{on:false},addons:[],fields:clone(FIELDS0)}}
 let COURSES=[newCourse('gtc','GTC 교육')];
@@ -379,14 +489,19 @@ function ntReset(){ntEdit=null;route()}
 addEventListener('wheel',()=>{const a=document.activeElement;if(a&&a.type==='number')a.blur()},{passive:true,capture:true});
 function toggleAdd(id){selAdd=selAdd.includes(id)?selAdd.filter(x=>x!==id):selAdd.concat(id);const e=document.getElementById('addbox');if(e)e.innerHTML=addBox();const pb=document.getElementById('paybox');if(pb)pb.innerHTML=payBox({amt:addSum()})}
 const apps=()=>APPS,closed=()=>CLOSED,cnt=id=>COUNTS[id]||0;
-const offS=x=>!!CLOSED[x.id]||x.date.slice(0,10)<(TODAY||now().slice(0,10))||x.cap-cnt(x.id)<=0;
+const today=()=>TODAY||now().slice(0,10);
+/* 차수 상태 : '' 접수 중 · wait 접수 예정 · need 마감일 없음(새 차수) · shut 마감 */
+const stS=x=>CLOSED[x.id]||x.date.slice(0,10)<today()||x.due&&x.due<today()||x.cap-cnt(x.id)<=0?'shut':x.need&&!x.due?'need':x.open&&x.open>today()?'wait':'';
+const offS=x=>!!stS(x),mdD=d=>(d.slice(0,4)===today().slice(0,4)?'':d.slice(2,4)+'/')+d.slice(5,7)+'/'+d.slice(8,10);
+const perS=x=>x.open&&x.due?'접수 '+mdD(x.open)+'~'+mdD(x.due):x.due?'접수마감 '+mdD(x.due):x.open?'접수시작 '+mdD(x.open):'';
+const optS=x=>{const t=stS(x);return t==='wait'?' · '+mdD(x.open)+' 접수시작':t?' · 마감':(x.due?' · 마감 '+mdD(x.due):'')+' · 잔여 '+(x.cap-cnt(x.id))};
 
 /* ---------- 라우터 ---------- */
 let cardTab='purity',calcTab='std',applyTab='form',selSess=null,sheetTab='sessions',editing=null,aq='',aC='all',aS='all',aP='all';
 const payCfg=()=>Object.assign({},PAY0,CC().pay);let payEdit=null;
 const steps=(L,n,c)=>`<div class="stp">${L.map((s,i)=>`<div class="${i<n?'d':i===n?'c':''}${c&&i===n?' '+c:''}"><i>${i<n||(i===n&&i===L.length-1)?'✓':i+1}</i>${s}</div>`).join('')}</div>`;
 function payBox(o){const P=o.course?Object.assign({},PAY0,cById(o.course).pay):payCfg(),fee=o.fee!=null?o.fee:P.fee,am=o.amt||0,tot=fee+am;
- const amt=tot>0?`<b>${won(tot)}</b>${fee>0&&am>0?` <span class="note">(교육비 ${won(fee)} + 추가 교육 ${won(am)})</span>`:fee===0&&am>0?` <span class="note">(추가 교육분 · 메인 교육비는 별도 안내)</span>`:''}`:'<b>운영자가 따로 안내해요</b>';
+ const amt=tot>0?`<b>${won(tot)}</b>${fee>0&&am>0?` <span class="note">(${esc(P.label)} ${won(fee)} + 추가 교육 ${won(am)})</span>`:fee===0&&am>0?` <span class="note">(추가 교육분 · 메인 ${esc(P.label)}는 별도 안내)</span>`:P.label!=='교육비'?` <span class="note">(${esc(P.label)})</span>`:''}`:'<b>운영자가 따로 안내해요</b>';
  return `<div class="card" style="border-color:var(--teal);background:var(--tealT)"><b style="color:#1F5F54">입금 안내</b><table class="kv" style="margin-top:6px"><tr><th>입금 계좌</th><td>${P.acct?esc(P.bank)+' '+esc(P.acct):'운영자가 따로 안내해요'}</td></tr>${P.holder?`<tr><th>예금주</th><td>${esc(P.holder)}</td></tr>`:''}<tr><th>입금액</th><td>${amt}</td></tr><tr><th>입금자명</th><td>${o.name?'<b>'+esc(o.name)+'</b>':'이름+연락처 뒤 4자리 <span class="note">(예: 홍길동5678)</span>'}</td></tr></table>${o.paid!=null?steps(['입금대기','확인중','입금확인'],o.paid?2:o.said?1:0):''}${P.note?`<div class="note" style="margin-top:6px">${esc(P.note)}</div>`:''}${o.paid===false?`<div class="note" style="margin-top:6px">${o.said?'운영자가 통장을 확인하고 있어요. 며칠 걸릴 수 있어요.':o.id?'입금한 뒤 아래 "입금완료"를 눌러 주세요. 운영자가 확인하면 "입금확인"으로 바뀌어요.':'입금한 뒤 "내 신청"에서 "입금완료"를 눌러 주세요.'}</div>${o.id&&SVER?`<div class="row" style="margin-top:8px"><button class="btn ${o.said?'':'p '}s" onclick="saidPay('${o.id}',${!o.said},this)">${o.said?'잘못 눌렀어요 (입금대기로)':'입금완료'}</button></div>`:''}`:''}${P.acct?`<button class="btn s" style="margin-top:8px" data-a="${esc(P.acct)}" onclick="copyAcct(this,this.dataset.a)">계좌번호 복사</button>`:''}<div class="note" style="margin-top:6px">앱에서 결제하지 않아요. 안내된 계좌로 직접 입금해 주세요.</div></div>`}
 async function copyAcct(b,t){t=t||payCfg().acct;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();ok=document.execCommand('copy');x.remove()}catch(_){}}b.textContent=ok?'복사했어요':'계좌번호를 길게 눌러 복사해 주세요'}
 function paySave(force){const cur=payCfg(),mineK=Object.keys(payEdit).filter(k=>payEdit[k]!==payBase[k]);
@@ -406,22 +521,24 @@ function sessSave(L){L.sort((a,b)=>a.date.slice(0,10)<b.date.slice(0,10)?-1:a.da
 function sessMsg(h){const m=document.getElementById('sessmsg');if(m)m.innerHTML=h}
 function sessSet(id,k,v){const L=CC().sessions.map(x=>Object.assign({},x)),x=L.find(y=>y.id===id);if(!x)return;
  if(k==='label'){if(!v.trim()){route();return}x.label=v.trim()}
+ else if(k==='open'||k==='due')x[k]=v;
  else if(k==='cap'){const n=Math.max(1,parseInt(v)||1);if(n<cnt(id)){route();sessMsg('<div class="err">'+esc(x.label)+'은(는) 이미 '+cnt(id)+'명이 신청해서 정원을 '+n+'명으로 줄일 수 없어요.</div>');return}x.cap=n}
  else if(k==='time')x.time=v.trim();
  else{const p=sessParse(x);let st=p.st,en=p.en;if(!v){route();return}
   if(k==='start'){const len=Math.round((pd(en)-pd(st))/864e5);st=v;en=addDays(v,Math.max(0,len))}else{if(v<st){route();sessMsg('<div class="err">종료일이 시작일보다 빨라요.</div>');return}en=v}
   x.date=fmtD(st,en)}
+ {const S=x.date.slice(0,10),m=x.due&&x.due>S?'접수마감일이 교육 시작일보다 늦어요. 접수마감일을 교육 시작일('+S+') 이전으로 넣어 주세요.':x.open&&x.open>(x.due||S)?'접수시작일이 '+(x.due?'접수마감일':'교육 시작일')+'보다 늦어요.':'';if(m){route();sessMsg('<div class="err">저장하지 않았어요. '+m+'</div>');const e=document.getElementById('sessmsg');if(e)e.scrollIntoView({block:'center'});return}}
  const lab=x.label+' '+x.date;APPS=APPS.map(a=>a.sess===id?Object.assign({},a,{label:lab}):a);sessSave(L);route()}
 function sessAdd(){const L=CC().sessions.map(x=>Object.assign({},x)),last=L[L.length-1];let st;if(last){st=addDays(sessParse(last).st,7)}else{const d=new Date();d.setDate(d.getDate()+((6-d.getDay()+7)%7||7));st=isoD(d)}
- const id=allSess().reduce((m,x)=>Math.max(m,x.id),100)+1;const dl=last?Math.round((pd(sessParse(last).en)-pd(sessParse(last).st))/864e5):1;L.push({id,label:(L.length+1)+'차',date:fmtD(st,addDays(st,dl)),time:last?last.time:'1박 2일',cap:last?last.cap:20});sessSave(L);route()}
+ const id=allSess().reduce((m,x)=>Math.max(m,x.id),100)+1;const dl=last?Math.round((pd(sessParse(last).en)-pd(sessParse(last).st))/864e5):1;L.push({id,label:(L.length+1)+'차',date:fmtD(st,addDays(st,dl)),time:last?last.time:'1박 2일',cap:last?last.cap:20,open:'',due:'',need:true});sessSave(L);route()}
 function sessDel(id){const n=cnt(id);if(n>0){sessMsg('<div class="err">이 차수에는 접수 '+n+'건이 있어서 삭제할 수 없어요. 대신 "마감"으로 닫아 주세요.</div>');return}sessSave(CC().sessions.filter(x=>x.id!==id).map(x=>Object.assign({},x)));route()}
 function admPick(id){admC=id;curC=id;ntEdit=null;payEdit=null;route()}
-function courseAdd(){const id='c'+Date.now().toString(36),c=newCourse(id,'새 교육');const d=new Date();d.setDate(d.getDate()+((6-d.getDay()+7)%7||7));const st=isoD(d),sid=allSess().reduce((m,x)=>Math.max(m,x.id),100)+1;c.sessions=[{id:sid,label:'1차',date:fmtD(st,addDays(st,1)),time:'',cap:20}];c.pay=clone(cById(admC).pay);c.org=cById(admC).org;c.keep=cById(admC).keep;COURSES.push(c);saveC();sheetTab='course';admPick(id)}
+function courseAdd(){const id='c'+Date.now().toString(36),c=newCourse(id,'새 교육');const d=new Date();d.setDate(d.getDate()+((6-d.getDay()+7)%7||7));const st=isoD(d),sid=allSess().reduce((m,x)=>Math.max(m,x.id),100)+1;c.sessions=[{id:sid,label:'1차',date:fmtD(st,addDays(st,1)),time:'',cap:20,open:'',due:'',need:true}];c.pay=clone(cById(admC).pay);c.org=cById(admC).org;c.keep=cById(admC).keep;COURSES.push(c);saveC();sheetTab='course';admPick(id)}
 function courseSet(k,v){const c=cById(admC);if(k==='name'){if(!v.trim()){route();return}c.name=v.trim()}else if(k==='on'){if(c.on===false&&(!c.org||!c.keep)){document.getElementById('onmsg').innerHTML='<div class="err">바로 위 "운영 주체"와 "보관 기간"을 먼저 적어 주세요.</div>';return}c.on=!(c.on!==false)}else if(k==='org'||k==='keep'){c[k]=v.trim();if(!c[k])c.on=false}else if(k==='mode')c.mode=v;else if(k==='req')c.req=v;else if(k==='info')c.info=v;else if(k.startsWith('f_')){const f=k.slice(2);c.fields[f]=!(c.fields[f]!==false)}saveC();route()}
 function courseDel(){const c=cById(admC),m=()=>document.getElementById('csmsg');if(COURSES.length<=1){m().innerHTML='<div class="err">교육이 하나뿐이라 삭제할 수 없어요.</div>';return}const n=apps().filter(a=>a.course===c.id).length;if(n>0){m().innerHTML='<div class="err">이 교육에 접수 '+n+'건이 있어서 삭제할 수 없어요. 대신 "학생에게 보이기"를 꺼 주세요.</div>';return}if(CANC.some(a=>a.course===c.id&&a.refund==='환불대기')){m().innerHTML='<div class="err">환불대기인 학생이 있어서 삭제할 수 없어요. 환불을 먼저 마쳐 주세요.</div>';return}const dp=COURSES.find(x=>x.req===c.id);if(dp){m().innerHTML='<div class="err">"'+esc(dp.name)+'"의 신청 대상으로 쓰고 있어서 삭제할 수 없어요. 그 교육의 "신청 대상 제한"을 먼저 바꿔 주세요.</div>';return}COURSES=COURSES.filter(x=>x.id!==c.id);saveC();admPick(COURSES[0].id)}
 function toggleSt(id){const a=apps().find(x=>x.id===id);if(a)setApp(id,'st',a.st==='확정'?'승인 대기':'확정')}
-function admGate(){if(!SERVER)return `<a class="back" href="#apply">‹ 교육 신청으로</a><h1>관리자</h1><div class="card"><b>접수 서버 연결 전이에요</b><div class="note" style="margin-top:4px">구글 시트를 연결하면 관리자 화면을 쓸 수 있어요.</div></div>`;
- return `<a class="back" href="#apply">‹ 교육 신청으로</a><h1>관리자</h1><p class="sub">받은 관리자 암호를 입력해 주세요</p><div class="card"><label>관리자 암호</label><input type="password" id="adm_p" autocapitalize="characters" autocomplete="off" onkeydown="if(event.key==='Enter')admIn()"><div id="adm_e" class="err"></div><button class="btn p" id="adm_b" style="width:100%;margin-top:10px" onclick="admIn()">들어가기</button><p class="note" style="margin-top:8px">대소문자는 구분하지 않아요. 잊었다면 제작자에게 문의해 주세요.</p></div>`}
+function admGate(){if(!SERVER)return `<a class="back" href="#apply">‹ 교육신청</a><h1>관리자</h1><div class="card"><b>접수 서버 연결 전이에요</b><div class="note" style="margin-top:4px">구글 시트를 연결하면 관리자 화면을 쓸 수 있어요.</div></div>`;
+ return `<a class="back" href="#apply">‹ 교육신청</a><h1>관리자</h1><p class="sub">받은 관리자 암호를 입력해 주세요</p><div class="card"><label>관리자 암호</label><input type="password" id="adm_p" autocapitalize="characters" autocomplete="off" onkeydown="if(event.key==='Enter')admIn()"><div id="adm_e" class="err"></div><button class="btn p" id="adm_b" style="width:100%;margin-top:10px" onclick="admIn()">들어가기</button><p class="note" style="margin-top:8px">대소문자는 구분하지 않아요. 잊었다면 제작자에게 문의해 주세요.</p></div>`}
 async function admIn(){const v=document.getElementById('adm_p').value.trim(),b=document.getElementById('adm_b'),er=t=>{const e=document.getElementById('adm_e');if(e)e.textContent=t};if(!v||b.disabled)return;b.disabled=true;b.textContent='확인 중…';er('');const r=await call({act:'admin',code:v});
  if(r.ok){ADM={code:v,who:r.who};saveQ=false;take(r);sheetTab='apps';route();return}
  b.disabled=false;b.textContent='들어가기';er(r.msg||'다시 시도해 주세요.')}
@@ -430,18 +547,19 @@ function admLock(){if(dirty()){svMsg('아직 저장 중이에요. 잠시 뒤에 
 function route(){
  const h=(location.hash||'#home').slice(1);
  const base=h.startsWith('card-')?'card':h;
- const grp={home:'home',history:'home',search:'search',card:'search',terms:'search',calc:'calc',methods:'calc',trouble:'calc',assay:'calc',apply:'apply',admin:'apply'};
+ const grp={home:'home',edu:'edu',history:'edu',search:'edu',card:'edu',terms:'edu',calc:'edu',methods:'edu',trouble:'edu',assay:'edu',apply:'apply',admin:'apply'};
  const cur=grp[base]||'home';curC=base==='admin'?admC:(applyC||COURSES[0].id);
- $('#side').innerHTML=brand().replace('class="brand"','class="brand" style="padding:6px 8px 16px"')+NAV.map(([k,t])=>`<a href="#${k}" class="${k===cur?'on':''}">${ICON[k]}${t}</a>`).join('');
- $('#nav').innerHTML=NAV.map(([k,t])=>`<a href="#${k}" class="${k===cur?'on':''}">${ICON[k]}${t}</a>`).join('');
+ $('#side').innerHTML=brand().replace('class="brand"','class="brand" style="padding:6px 8px 16px"')+NAV.map(([k,t])=>`<a href="#${k}" class="${k===cur?'on':''}"${k===cur?' aria-current="page"':''}>${ICON[k]}${t}</a>`).join('');
+ $('#nav').innerHTML=NAV.map(([k,t])=>`<a href="#${k}" class="${k===cur?'on':''}"${k===cur?' aria-current="page"':''}>${ICON[k]}${t}</a>`).join('');
  const v=$('#view');
- if(base==='card'&&byId(h.slice(5))){const cid=nid(h.slice(5));if(CACHE[cid])v.innerHTML=cardView(CACHE[cid]);else{v.innerHTML=cardLoading(IDX[cid]);loadItem(cid).then(it=>{if(location.hash==='#card-'+h.slice(5)||nid((location.hash||'').slice(6))===cid){v.innerHTML=cardView(it);applyFs();window.scrollTo(0,0)}}).catch(()=>{v.innerHTML='<a class="back" href="#search">‹ 검색으로</a><div class="card note">품목을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.</div>'})}}
+ if(base==='card'&&byId(h.slice(5))){const cid=nid(h.slice(5));if(CACHE[cid])v.innerHTML=cardView(CACHE[cid]);else{v.innerHTML=cardLoading(IDX[cid]);loadItem(cid).then(it=>{if(location.hash==='#card-'+h.slice(5)||nid((location.hash||'').slice(6))===cid){v.innerHTML=cardView(it);applyFs();window.scrollTo(0,0)}}).catch(()=>{v.innerHTML='<a class="back" href="#search">‹ 약전</a><div class="card note">품목을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.</div>'})}}
+ else if(base==='edu')v.innerHTML=eduView();
  else if(base==='assay')v.innerHTML=assayView();
  else if(base==='trouble')v.innerHTML=troubleView();
  else if(base==='methods')v.innerHTML=methodsView();
  else if(base==='calc')v.innerHTML=calcView();
  else if(base==='apply')v.innerHTML=applyView();
- else if(base==='admin')v.innerHTML=ADM?`<a class="back" href="#apply">‹ 교육 신청으로</a><h1>접수 관리</h1><p class="sub">${esc(ADM.who)} 접속 중 · v${APP_VER}</p><div class="row" style="margin-bottom:8px"><button class="btn s" onclick="admReload(this)">새로고침</button><button class="btn s" onclick="admLock()">관리자 잠그기</button></div>${adminView()}`:admGate();
+ else if(base==='admin')v.innerHTML=ADM?`<a class="back" href="#apply">‹ 교육신청</a><h1>접수 관리</h1><p class="sub">${esc(ADM.who)} 접속 중 · v${APP_VER}</p><div class="row" style="margin-bottom:8px"><button class="btn s" onclick="admReload(this)">새로고침</button><button class="btn s" onclick="admLock()">관리자 잠그기</button></div>${adminView()}`:admGate();
  else if(base==='history')v.innerHTML=historyView();
  else if(base==='terms'){v.innerHTML=termsView();loadTerms()}
  else if(base==='search')v.innerHTML=searchView();
@@ -472,31 +590,39 @@ function match(it){
  if(scope==='fc')return it._c.includes(k);
  return it._s.includes(k)||it._h.includes(k)||it._c.includes(k);
 }
-function nextSessOf(c){const t=new Date();t.setHours(0,0,0,0);for(const s of c.sessions){const n=Math.round((new Date(s.date.slice(0,10)+'T00:00:00')-t)/864e5);if(n>=0&&!closed()[s.id]&&s.cap-cnt(s.id)>0)return{s,n}}return null}
-function nextSess(){let best=null;for(const c of COURSES){if(c.on===false||c.mode==='info')continue;const r=nextSessOf(c);if(r&&(!best||r.n<best.n))best=Object.assign({c},r)}return best}
-function homeNext(){const ns=nextSess();return ns?`<div class="next"><div class="nb"><span>다음 교육</span><b>${ns.n===0?'오늘':'D-'+ns.n}</b></div><div style="flex:1;min-width:0"><div style="font-weight:700;color:#141A33">${esc(ns.c.name)}</div><div class="note">${esc(ns.s.label)} · ${esc(ns.s.date)} ${esc(ns.s.time)}<br>잔여 ${ns.s.cap-cnt(ns.s.id)} / ${ns.s.cap}명</div></div><button class="btn p s" onclick="applyC='${ns.c.id}';selSess=${ns.s.id};selAdd=[];applyTab='form';go('apply')">신청</button></div>`:''}
+/* 접수 중인 차수 가운데 마감이 가장 가까운 것, 없으면 곧 접수를 시작하는 것 */
+function nextSessOf(c){const L=c.sessions.map(s=>{const t=stS(s);if(t&&t!=='wait')return null;const d=t?s.open:s.due;return{s,up:!!t,k:(t?'1':'0')+(d||s.date.slice(0,10))+s.date,n:d?Math.round((pd(d)-pd(today()))/864e5):null}}).filter(Boolean);return L.sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:0)[0]||null}
+function nextSess(){let best=null;for(const c of COURSES){if(c.on===false||c.mode==='info')continue;const r=nextSessOf(c);if(r&&(!best||r.k<best.k))best=Object.assign({c},r)}return best}
+const goForm=(c,s)=>`applyC='${c}';selSess=${s};selAdd=[];applyTab='form';go('apply')`;
+function homeNext(){const ns=nextSess();
+ if(ns)return `<div class="hx"><p class="hl1">${ns.n==null?'접수 중':ns.up?`접수시작 <b>D-${ns.n}</b>`:ns.n===0?'<b>오늘 접수마감</b>':`접수마감 <b>D-${ns.n}</b>`}</p><h1>${esc(ns.c.name)}<br>${esc(ns.s.label)}</h1><p class="hd">${esc(ns.s.date)}${ns.s.time?'<br>'+esc(ns.s.time):''} · <span style="white-space:nowrap">잔여 ${ns.s.cap-cnt(ns.s.id)} / ${ns.s.cap}명</span>${perS(ns.s)?'<br>'+perS(ns.s):''}</p></div>${ns.up?`<button class="btn" onclick="applyC=null;selSess=null;applyTab='form';go('apply')">교육 일정 보기</button>`:`<button class="btn p" onclick="${goForm(ns.c.id,ns.s.id)}">교육 신청하기</button>`}`;
+ const t=PUB.ok?['지금 열려 있는 교육이 없어요','새 교육이 열리면 여기에 나와요.']:PUB.err?['교육 일정을 불러오지 못했어요','인터넷 연결을 확인해 주세요.']:SERVER?['교육 신청','일정을 불러오고 있어요…']:['교육 신청','곧 신청을 받을 예정이에요.'];
+ return `<div class="hx"><h1>${t[0]}</h1><p class="hd">${t[1]}</p></div><button class="btn p" onclick="applyTab='form';go('apply')">교육신청 열기</button>`}
+const linkRow=(k,t,d,a)=>`<a class="lk" ${a}>${icB(k)}<span><b>${t}</b>${d?`<small>${d}</small>`:''}</span><svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>`;
 function homeView(){
- return `<div class="hero"><div class="hl">${lg()}</div><div class="k" style="margin:0 0 8px -2px">${wm(120)}</div><h1>약전을<br>내 손안에</h1>
-</div>
- <div id="hnext">${homeNext()}</div>
- <a class="card navy" href="#history" style="display:block;margin-top:14px"><div class="bar"><i style="background:#C24A35"></i><i style="background:#E3BC4B"></i><i style="background:#2F7F70"></i></div><div class="l" style="margin-top:4px">적용 중인 약전</div><div style="font-size:18px;font-weight:700">대한민국약전</div><div class="l">식약처 고시 제2026-44호 · 2026.6.29</div><div class="l">개정 이력 보기 ›</div></a>`
+ return `<div class="hm"><div class="hl">${lg()}</div><div id="hnext">${homeNext()}</div></div>
+ <div class="lks">${linkRow('mine','내 신청 확인','',`href="#apply" onclick="applyTab='mine'"`)}${linkRow('edu','교육자료','',`href="#edu"`)}</div>`
 }
+/* ---------- 교육자료 : 자료를 늘릴 때는 여기에 한 줄만 추가 ---------- */
+const EDU=[['terms','terms','GMP 용어','뜻과 출처 찾기'],['search','kp','약전','품목별 시험법'],['calc','calc','계산기','희석, 표준용액'],['assay','methods','정량 계산','함량 구하기'],['methods','memo','내 메소드','내 조건 저장'],['trouble','fix','문제 해결','원인, 조치']];
+const eduB='<a class="back" href="#edu">‹ 교육자료</a>';
+function eduView(){return `<h1>교육자료</h1><p class="sub">필요한 자료를 골라 주세요.</p><div class="tl6">${EDU.map(([h,i,t,d])=>`<a class="tl1" href="#${h}">${icB(i)}<b>${t}</b><small>${d}</small></a>`).join('')}</div><p class="note">학습용 자료예요. 시험이나 실무에 쓰기 전에 원문을 꼭 참고하세요.</p>`}
 let favs=store.get('pnb_fav',['glucosamine','gliclazide','glycyrrhizinate']).map(nid),showAll=false,typef='전체',lim=100;
 function toggleFav(id){favs=favs.includes(id)?favs.filter(x=>x!==id):favs.concat(id);store.set('pnb_fav',favs);if((location.hash||'').startsWith('#card-'))route();else renderList()}
-const starBtn=id=>`<button class="st ${favs.includes(id)?'on':''}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${id}')" aria-label="즐겨찾기">${favs.includes(id)?'★':'☆'}</button>`;
 function searchView(){
- return `${segS('s')}<h1>약전</h1><p class="sub">품목을 검색하거나 즐겨찾기에서 바로 열어요.</p>
- <div class="srow"><div class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B6385" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="text" value="${esc(q)}" placeholder="성분명 · 초성(ㄱㅂㅅ) · 화학명 · 분자식 · CAS" oninput="q=this.value;renderList()" onkeydown="if(event.key==='Enter'){renderList();this.blur()}" autocomplete="off"></div><button class="btn p" onclick="renderList();document.getElementById('q').blur()">검색</button></div>
- <div class="chips" style="margin-top:10px">${[['all','전체'],['name','성분명'],['chem','화학명'],['fc','분자식·CAS']].map(([k,t])=>`<span class="chip ${scope===k?'on':''}" onclick="scope='${k}';route()">${t}</span>`).join('')}</div>
- <div class="chips">${['전체','원료','제제','생약','생물학적제제'].map(t=>`<span class="chip ${typef===t?'on':''}" onclick="typef='${t}';lim=100;route()">${t}</span>`).join('')}</div>
- <div class="chips"><span class="note" style="align-self:center">예</span>${['글루코사민','카페인','ㅋㅍㅇ','C8H10N4O2'].map(x=>`<span class="chip" onclick="q='${x}';scope='all';route()">${x}</span>`).join('')}</div>
+ return `<div class="us">${eduB}<h1>약전</h1><p class="sub">품목을 검색하거나 즐겨찾기에서 바로 열어요.</p>
+ <div class="sbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="text" aria-label="약전 품목 검색" value="${esc(q)}" placeholder="성분명, 초성, 분자식, CAS" oninput="q=this.value;renderList()" onkeydown="if(event.key==='Enter'){renderList();this.blur()}" autocomplete="off"><button class="go" onclick="renderList();document.getElementById('q').blur()">검색</button></div>
+ <div class="ex"><span>예</span>${['글루코사민','카페인','ㅋㅍㅇ','C8H10N4O2'].map(x=>`<button onclick="q='${x}';scope='all';route()">${x}</button>`).join('')}</div>
+ <div class="flt"><span id="fl1">범위</span><div class="opt" role="group" aria-labelledby="fl1">${[['all','전체'],['name','성분명'],['chem','화학명'],['fc','분자식·CAS']].map(([k,t])=>`<button aria-pressed="${scope===k}" onclick="scope='${k}';route()">${t}</button>`).join('')}</div>
+ <span id="fl2">분류</span><div class="opt" role="group" aria-labelledby="fl2">${['전체','원료','제제','생약','생물학적제제'].map(t=>`<button aria-pressed="${typef===t}" onclick="typef='${t}';lim=100;route()">${t}</button>`).join('')}</div></div>
  <div id="sbody">${sbody()}</div>
- <p class="note" style="margin-top:14px">제13개정 의약품각조 ${ITEMS.length.toLocaleString()}개 품목이 들어 있어요. 시험에 쓰기 전에 원문을 꼭 참고하세요.</p>`}
+ <div class="lks">${linkRow('history','대한민국약전 개정 이력','식약처 고시 제2026-44호, 2026.6.29 적용 중','href="#history"')}</div>
+ <p class="note">제13개정 의약품각조 ${ITEMS.length.toLocaleString()}개 품목이 들어 있어요. 시험에 쓰기 전에 원문을 꼭 참고하세요.</p></div>`}
 function sbody(){
  const k=q.trim();
  if(k){const L=ITEMS.filter(match);return `<div class="note" style="margin:10px 2px 8px">검색 결과 ${L.length.toLocaleString()}개</div>`+listHtml(L,true,false,true)}
  const F=ITEMS.filter(it=>favs.includes(it.id)&&(typef==='전체'||it.t===typef));
- let h=`<div class="gh" style="margin-top:12px">★ 즐겨찾기<span>${F.length}</span></div>`+(F.length?listHtml(F,true,true):'<div class="card note" style="text-align:center">☆ 를 눌러 자주 찾는 품목을 추가하세요.</div>');
+ let h=`<div class="gh" style="margin-top:12px">즐겨찾기<span>${F.length}</span></div>`+(F.length?listHtml(F,true,true):'<div class="card note" style="text-align:center">별을 눌러 자주 찾는 품목을 추가하세요.</div>');
  const N=ITEMS.filter(match).length;
  h+=`<button class="btn" style="width:100%;margin-top:14px" onclick="showAll=!showAll;lim=100;renderList()">${showAll?'전체 품목 접기':'전체 품목 보기 ('+N.toLocaleString()+')'}</button>`;
  if(showAll)h+=`<div class="chob" id="chob">${choBar()}</div>`+listHtml(ITEMS.filter(match),false,false,true);
@@ -506,7 +632,9 @@ const CMAP={'ㄲ':'ㄱ','ㄸ':'ㄷ','ㅃ':'ㅂ','ㅆ':'ㅅ','ㅉ':'ㅈ'};
 const ALLC=['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
 function cho(n){const c=n.charCodeAt(0);if(c>=0xAC00&&c<=0xD7A3){const x=ALLC[Math.floor((c-0xAC00)/588)];return CMAP[x]||x}return /[A-Za-z]/.test(n[0])?n[0].toUpperCase():'#'}
 let chof='전체';
-const rowH=it=>`<a class="rw" href="#card-${it.id}"><div style="min-width:0"><div class="nm">${esc(it.ko)}</div><div class="en">${esc(it.en)}</div></div><div class="rt">${starBtn(it.id)}${it.t!=='원료'?`<span class="tag">${it.t}</span>`:''}${(it.s||[]).slice(0,2).map(t=>`<span class="tag ${TGC[t]||'n'}">${t}</span>`).join('')}</div></a>`;
+const foH=f=>/^[A-Za-z0-9()·.\s]+$/.test(f||'')&&f.length<40?esc(f).replace(/([A-Za-z)])(\d+)/g,'$1<sub>$2</sub>'):'';
+const favB=(id,n)=>`<button class="fav" aria-pressed="${favs.includes(id)}" aria-label="${esc(n)} 즐겨찾기" onclick="toggleFav('${id}')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900L12 16.900l-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z"/></svg></button>`;
+const rowH=it=>`<div class="rw"><a href="#card-${it.id}"><div style="min-width:0"><div class="nm">${esc(it.ko)}</div><div class="en">${esc(it.en)}</div></div><div class="fo">${foH(it.f)}</div><div class="mt">${it.t!=='원료'?`<i>${it.t}</i>`:''}${(it.s||[]).slice(0,2).map(t=>`<i>${t}</i>`).join('')}</div></a>${favB(it.id,it.ko)}</div>`;
 let _sorted=null;
 const srt=L=>L.slice().sort((a,b)=>a.ko.localeCompare(b.ko,'ko'));
 function listHtml(L,noF,flat,cap){
@@ -522,31 +650,48 @@ function choBar(){const have=new Set(ITEMS.filter(match).map(it=>cho(it.ko)));
  return ['전체'].concat(CHO).map(c=>`<span class="cho ${chof===c?'on':''} ${c!=='전체'&&!have.has(c)?'off':''}" onclick="${c!=='전체'&&!have.has(c)?'':`chof='${c}';lim=100;renderList()`}">${c}</span>`).join('')}
 function renderList(){const e=$('#sbody');if(e)e.innerHTML=sbody()}
 
-/* ---------- GMP 용어집 (data/gmp.json, 법령 원문 그대로) ---------- */
-const segS=a=>`<div class="seg"><a href="#search" class="${a==='s'?'on':''}">약전 품목</a><a href="#terms" class="${a==='t'?'on':''}">GMP 용어집</a></div>`;
-let GT=null,gtErr=false,gtP=null,gtQ='',gtSrc='drug';
-function loadTerms(){if(GT||gtP)return;gtErr=false;gtRender();gtP=fetch('data/gmp.json').then(r=>{if(!r.ok)throw new Error('gmp '+r.status);return r.json()}).then(d=>{GT=d},()=>{gtErr=true}).then(()=>{gtP=null;gtRender()})}
+/* ---------- GMP 용어 : 학습용 사전(data/edu.json) + 법령 원문(data/gmp.json, 원문 그대로) ---------- */
+let GT=null,ED=null,gtErr=false,gtP=null,gtQ='',gtSrc='drug',gtTab='ed',edCat='',edCho='전체';
+function loadTerms(){if(GT&&ED||gtP)return;gtErr=false;gtRender();const g=n=>fetch('data/'+n+'.json').then(r=>{if(!r.ok)throw new Error(n+' '+r.status);return r.json()});
+ gtP=Promise.all([g('gmp'),g('edu')]).then(([a,b])=>{GT=a;b.T=b.terms.map(([ko,en,ab,cat,d,tip,src])=>({ko,en,ab,cat,d,tip,src,k:[ko,en].concat(ab?ab.split(/,\s*/):[]).map(edN),c:gtN([...ko].map(z=>{const n=z.charCodeAt(0);return n>=0xAC00&&n<=0xD7A3?cho(z):z}).join('')),b:edN(d+tip)}));ED=b},()=>{gtErr=true}).then(()=>{gtP=null;gtRender()})}
+const edN=s=>gtN(s).replace(/[()\-,/]/g,''),lawN=s=>edN(s.replace(/\(.*?\)/g,''));
+const lawOf=ko=>{for(const id of['drug','cos']){const s=GT.find(x=>x.id===id),x=s.items.find(i=>lawN(i.k)===edN(ko));if(x)return{id,x}}return null};
+const cq=s=>s.replace(/[ㄳ-ㅄ]/g,z=>JAMO2[z]||CMAP[z]||z).replace(/[ㄲㄸㅃㅆㅉ]/g,z=>CMAP[z]);
+/* 4: 똑같음, 3: 앞부분, 2: 이름에 있음, 1: 설명에만 있음 */
+function edHit(t){const k=edN(gtQ);if(!k)return 2;if(JAMO.test(k)){const c=cq(k);return t.c===c?4:t.c.startsWith(c)?3:t.c.includes(c)?2:0}return t.k.includes(k)?4:t.k.some(s=>s.startsWith(k))?3:t.k.some(s=>s.includes(k))?2:t.b.includes(k)?1:0}
+function gtOpen(tab,ko,src){gtTab=tab;gtQ=ko;edCat='';edCho='전체';if(src)gtSrc=src;route()}
+function edRow(t,open){const L=lawOf(t.ko);return `<details class="tsd" ${open?'open':''}><summary><span>${esc(t.ko)} <span class="note">${esc(t.en)}${t.ab?' · '+esc(t.ab):''}</span></span></summary><p class="df">${esc(t.d)}</p>${t.tip?`<p class="ez"><b>쉽게 보면</b> ${esc(t.tip)}</p>`:''}<p class="sr">출처 ${t.src.map(([s,l])=>`<a href="${esc(ED.src[s][2])}" target="_blank" rel="noopener">${esc(ED.src[s][0])}${l?', '+esc(l):''}</a>`).join(' ')}</p>${L?`<button class="btn s" data-k="${esc(L.x.k)}" onclick="gtOpen('law',this.dataset.k,'${L.id}')">법령 원문 보기</button>`:''}</details>`}
+function edBody(){const k=edN(gtQ),R=ED.T.filter(t=>!edCat||t.cat===edCat).map(t=>[edHit(t),t]).filter(x=>x[0]);
+ if(!R.length)return '<div class="card note">맞는 용어가 없어요. 영어나 약어로도 찾아보세요.</div>';
+ const by=(a,b)=>a.ko.localeCompare(b.ko,'ko');
+ if(k){R.sort((a,b)=>b[0]-a[0]||by(a[1],b[1]));const A=R.filter(x=>x[0]>1),B=R.filter(x=>x[0]===1),g=(t,L)=>L.length?`<div class="gh">${t}<span>${L.length}</span></div>`+L.map(x=>edRow(x[1],x[0]===4||R.length===1)).join(''):'';return g('용어',A)+g('설명에 포함',B)}
+ const gr=t=>{const c=cho(t.ko);return CHO.includes(c)?c:'A–Z'},G={};R.forEach(x=>{(G[gr(x[1])]=G[gr(x[1])]||[]).push(x[1])});const ks=CHO.concat('A–Z');if(edCho!=='전체'&&!G[edCho])edCho='전체';
+ return `<div class="chob" role="group" aria-label="첫 글자">${['전체'].concat(ks).map(c=>`<button class="cho ${edCho===c?'on':''} ${c!=='전체'&&!G[c]?'off':''}" ${c!=='전체'&&!G[c]?'disabled':''} onclick="edCho='${c}';gtRender()">${c}</button>`).join('')}</div>`+ks.filter(c=>G[c]&&(edCho==='전체'||edCho===c)).map(c=>`<div class="gh">${c}<span>${G[c].length}</span></div>`+G[c].sort(by).map(t=>edRow(t,false)).join('')).join('')}
+function prBody(){return `<div class="gl prs">${ED.pairs.map(([en,x])=>`<div class="pr"><div>${en.map(e=>{const t=ED.T.find(t=>t.en===e);return `<button data-k="${esc(t.ko)}" onclick="gtOpen('ed',this.dataset.k)">${esc(t.ko)}</button>`}).join('')}</div><p>${esc(x)}</p></div>`).join('')}</div>`}
 const JAMO2={'ㄳ':'ㄱㅅ','ㄵ':'ㄴㅈ','ㄶ':'ㄴㅎ','ㄺ':'ㄹㄱ','ㄻ':'ㄹㅁ','ㄼ':'ㄹㅂ','ㄽ':'ㄹㅅ','ㄾ':'ㄹㅌ','ㄿ':'ㄹㅍ','ㅀ':'ㄹㅎ','ㅄ':'ㅂㅅ'};
 const gtN=s=>s.toLowerCase().replace(/[\s·ㆍ・]/g,'');
 /* 2: 용어·별칭·초성 일치, 1: 뜻에만 있음, 0: 없음 */
-function gtHit(x){const k=gtN(gtQ);if(!k)return 2;if(JAMO.test(k)){const c=k.replace(/[ㄳ-ㅄ]/g,z=>JAMO2[z]||CMAP[z]||z).replace(/[ㄲㄸㅃㅆㅉ]/g,z=>CMAP[z]);return x.c.split(' ').some(s=>s.includes(c))?2:0}return [x.k].concat(x.a).some(s=>gtN(s).includes(k))?2:gtN(x.d).includes(k)?1:0}
+function gtHit(x){const k=gtN(gtQ);if(!k)return 2;if(JAMO.test(k)){const c=cq(k);return x.c.split(' ').some(s=>s.includes(c))?2:0}return [x.k].concat(x.a).some(s=>gtN(s).includes(k))?2:gtN(x.d).includes(k)?1:0}
 function gtBody(){
- if(!GT)return `<div class="card note" style="text-align:center">${gtErr?'용어집을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.<br><button class="btn s" style="margin-top:8px" onclick="loadTerms()">다시 시도</button>':'용어집을 불러오는 중…'}</div>`;
+ if(!GT||!ED)return `<div class="card note" style="text-align:center">${gtErr?'용어집을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.<br><button class="btn s" style="margin-top:8px" onclick="loadTerms()">다시 시도</button>':'용어집을 불러오는 중…'}</div>`;
+ if(gtTab==='ed')return edBody();if(gtTab==='pr')return prBody();
  const s=GT.find(x=>x.id===gtSrc),o=GT.find(x=>x.id!==gtSrc),k=gtN(gtQ),L=srt(s.items.filter(gtHit).map(x=>Object.assign({ko:x.k},x))),on=k?o.items.filter(gtHit).length:0;
  const G={};L.forEach(x=>{(G[cho(x.k)]=G[cho(x.k)]||[]).push(x)});
- const row=x=>`<details class="tsd" ${k&&gtHit(x)===2?'open':''}><summary><span>${esc(x.k)}${x.a.length?` <span class="note">${esc(x.a.join(', '))}</span>`:''}</span></summary><div class="quote">${esc(x.d)}</div><div class="src">${esc(s.n)} GMP · ${esc(x.r)}</div></details>`;
+ const row=x=>`<details class="tsd" ${k&&gtHit(x)===2?'open':''}><summary><span>${esc(x.k)}${x.a.length?` <span class="note">${esc(x.a.join(', '))}</span>`:''}</span></summary><div class="quote">${esc(x.d)}</div><div class="src">${esc(s.n)} GMP · ${esc(x.r)}</div>${ED.T.some(t=>edN(t.ko)===lawN(x.k))?`<button class="btn s" data-k="${esc(ED.T.find(t=>edN(t.ko)===lawN(x.k)).ko)}" onclick="gtOpen('ed',this.dataset.k)">쉬운 설명 보기</button>`:''}</details>`;
  const grp=(t,A)=>A.length?`<div class="gh">${t}<span>${A.length}</span></div>${A.map(row).join('')}`:'',eq=x=>[x.k].concat(x.a).some(s=>gtN(s)===k)?0:1;
  return `<div class="note" style="margin:10px 2px 8px">${k?'검색 결과':esc(s.n)+' GMP 용어'} ${L.length}개</div>`
  +(L.length?(k?grp('용어',L.filter(x=>gtHit(x)===2).sort((a,b)=>eq(a)-eq(b)))+grp('뜻에 포함',L.filter(x=>gtHit(x)===1)):CHO.filter(c=>G[c]).map(c=>grp(c,G[c])).join('')):`<div class="card note">${esc(s.n)} GMP에는 맞는 용어가 없어요.</div>`)
  +(on?`<button class="btn" style="width:100%;margin-top:10px" onclick="gtSrc='${o.id}';route()">${esc(o.n)} GMP에서 찾은 ${on}개 보기</button>`:'')
  +`<p class="src" style="margin-top:14px">원문 · ${esc(s.t)} · ${esc(s.v)}</p>`}
-function gtRender(){const e=$('#gtb');if(e)e.innerHTML=gtBody()}
+function gtRender(){const e=$('#gtb');if(e)e.innerHTML=gtBody();const c=$('#gcat');if(c&&ED&&c.options.length<2)route()}
 function termsView(){
- return `${segS('t')}<h1>GMP 용어집</h1><p class="sub">용어를 누르면 법령에 적힌 뜻이 나와요.</p>
- <div class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B6385" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="gq" type="text" value="${esc(gtQ)}" placeholder="용어 · 초성(ㅇㅌ) · 뜻" oninput="gtQ=this.value;gtRender()" onkeydown="if(event.key==='Enter'&&!event.isComposing)this.blur()" aria-label="GMP 용어 검색" autocomplete="off"></div>
- <div class="chips">${[['drug','의약품'],['cos','화장품']].map(([k,t])=>`<span class="chip ${gtSrc===k?'on':''}" onclick="gtSrc='${k}';route()">${t}</span>`).join('')}</div>
+ const T=[['ed','학습용 사전'],['pr','헷갈리는 용어'],['law','법령 원문']],CT=ED?Object.entries(ED.cats):[],pr=gtTab==='pr';
+ return `<div class="us">${eduB}<h1>GMP 용어</h1><p class="sub">${pr?'용어를 누르면 자세한 설명으로 가요.':gtTab==='ed'?'용어를 누르면 뜻과 출처가 나와요.':'용어를 누르면 법령에 적힌 뜻이 나와요.'}</p>
+ <div class="seg" role="group" aria-label="용어 자료">${T.map(([k,t])=>`<button class="${gtTab===k?'on':''}" aria-pressed="${gtTab===k}" onclick="gtTab='${k}';route()">${t}</button>`).join('')}</div>
+ ${pr?'':`<div class="sbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="gq" type="text" value="${esc(gtQ)}" placeholder="${gtTab==='ed'?'용어, 영어, 약어, 초성':'용어, 초성, 뜻'}" oninput="gtQ=this.value;gtRender()" onkeydown="if(event.key==='Enter'&&!event.isComposing)this.blur()" aria-label="GMP 용어 검색" autocomplete="off"><button class="clr" onclick="gtQ='';route()">지우기</button></div>
+ ${gtTab==='ed'?`<select id="gcat" aria-label="분야" onchange="edCat=this.value;gtRender()" style="margin-top:8px"><option value="">전체 분야${ED?' ('+ED.T.length+')':''}</option>${CT.map(([k,t])=>`<option value="${k}" ${edCat===k?'selected':''}>${esc(t)} (${ED.T.filter(x=>x.cat===k).length})</option>`).join('')}</select>`:`<div class="opt" role="group" aria-label="기준" style="margin-top:8px">${[['drug','의약품'],['cos','화장품']].map(([k,t])=>`<button aria-pressed="${gtSrc===k}" onclick="gtSrc='${k}';route()">${t}</button>`).join('')}</div>`}`}
  <div id="gtb">${gtBody()}</div>
- <p class="note" style="margin-top:10px">법령 문장을 옮긴 것이라 쓰기 전에 원문을 꼭 참고하세요. 같은 용어도 의약품과 화장품의 뜻이 다를 수 있어요.</p>`}
+ <p class="note">${gtTab==='law'?'법령 문장을 옮긴 것이라 쓰기 전에 원문을 꼭 참고하세요. 같은 용어도 의약품과 화장품의 뜻이 다를 수 있어요.':'출처 문서를 학습용으로 풀어 쓴 설명이에요. ‘쉽게 보면’은 이해를 돕는 말로 출처 문서의 내용이 아니에요. 시험과 실무에는 법령 원문과 최신 규정을 먼저 확인하세요.'}</p></div>`}
 
 /* ---------- 시험법 카드 ---------- */
 
@@ -572,7 +717,7 @@ function blkHtml(b,i){
  h+=blkSteps(b);
  const pp=pgS(b.p);
  return h+(pp?`<div class="pp">${pp}${b.e?' · 끝 쪽 추정':''}</div>`:'')+'</div>'}
-function cardLoading(x){return `<a class="back" href="#search">‹ 검색으로</a><h1 style="margin:4px 0 2px">${esc(x.ko)}</h1><div class="sub">${esc(x.en)}</div><div class="card note" style="text-align:center">원문 데이터를 불러오는 중…</div>`}
+function cardLoading(x){return `<div class="us ud"><a class="back" href="#search">‹ 약전</a><div class="hd"><h1>${esc(x.ko)}</h1></div><div class="sub">${esc(x.en)}</div><div class="card note" style="text-align:center">원문 데이터를 불러오는 중…</div></div>`}
 function cardView(it){
  const T=[['purity','순도시험'],['ident','확인시험'],['assay','정량법'],['other','기타'],['info','기본정보']];
  const cnt=k=>k==='info'?1:(it[k]||[]).length;
@@ -583,15 +728,15 @@ function cardView(it){
  else if(cardTab==='other')body=`<table class="kv">${it.other.map(r=>`<tr><th>${esc(r.k)}</th><td>${eqH(r.v)}<div class="pp">${pgS(r.p)}</div></td></tr>`).join('')}</table>`;
  else body=it[cardTab].map(blkHtml).join('');
  const nt=(it.nt||[]);
- return `<a class="back" href="#search">‹ 검색으로</a>
- <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap"><h1 style="margin:4px 0 2px">${esc(it.ko)}</h1>${starBtn(it.id)}</div><div class="sub">${esc(it.en)}</div>
- <div>${[it.ty,it.fo,it.mw!=null?'분자량 '+it.mw:'',it.cas?'CAS '+it.cas:''].filter(Boolean).map(x=>`<span class="tag n">${esc(x)}</span>`).join('')}</div>
+ return `<div class="us ud"><a class="back" href="#search">‹ 약전</a>
+ <div class="hd"><h1>${esc(it.ko)}</h1>${favB(it.id,it.ko)}</div><div class="sub">${esc(it.en)}</div>
+ <div class="meta">${[it.ty,it.fo,it.mw!=null?'분자량 '+it.mw:'',it.cas?'CAS '+it.cas:''].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('')}</div>
  <div class="acts"><button class="ab" onclick="copyToMethod('${it.id}')"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/></svg><span>내 메소드</span></button><button class="ab" onclick="toAssay('${it.id}')"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg><span>정량 계산</span></button><button class="ab" onclick="toCalc('${it.id}')"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg><span>농도 계산</span></button><button class="ab rp" onclick="report('${it.id}')"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg><span>오류 신고</span></button></div>
- <div class="tabs">${T.map(([k,t])=>{const n=cnt(k);return n?`<span class="tab ${cardTab===k?'on':''}" onclick="cardTab='${k}';route()">${t}${k==='info'?'':' '+n}</span>`:`<span class="tab" style="opacity:.35;cursor:default">${t}</span>`}).join('')}</div>
- <div class="card">${body}</div>
+ <div class="tb2" role="tablist">${T.map(([k,t])=>{const n=cnt(k);return `<button role="tab" aria-selected="${cardTab===k}" ${n?`onclick="cardTab='${k}';route()"`:'disabled'}>${t}${n&&k!=='info'?' '+n:''}</button>`}).join('')}</div>
+ <div class="card bd">${body}</div>
  ${nt.length?`<details class="card" style="margin-top:10px"><summary><b>자동 검사 메모 (${nt.length})</b></summary><ul class="note" style="margin:8px 0 0;padding-left:18px">${nt.map(x=>`<li>${eqH(x.replace(' (사람 검수 아님)',''))}</li>`).join('')}</ul></details>`:''}
  <p class="src">원문 · 대한민국약전 ${esc(it.cl)} · ${[pgS(it.pg),pgP(it.pg)].filter(Boolean).join(' · ')}</p>
- <p class="note" style="margin-top:10px">원문을 자동으로 옮긴 것이라 기호·수식·표가 다를 수 있어요. 시험에 쓰기 전에 식약처 고시 원문을 꼭 참고하세요.</p>`
+ <p class="note" style="margin-top:10px">원문을 자동으로 옮긴 것이라 기호·수식·표가 다를 수 있어요. 시험에 쓰기 전에 식약처 고시 원문을 꼭 참고하세요.</p></div>`
 }
 function report(id){const it=byId(id);modal(`<h2>오류 신고</h2><p class="note">품목·항목·버전이 자동으로 들어가요. 내용만 적고 복사해서 보내 주세요.</p><textarea id="tx" rows="7">[약전 시험법 오류 신고]\n품목: ${it.ko} (${it.en})\n항목: ${({purity:'순도시험',ident:'확인시험',assay:'정량법',other:'기타',info:'기본정보'})[cardTab]}\n기준: 대한민국약전 고시 제2026-44호\n내용: </textarea><div class="row" style="margin-top:10px"><button class="btn p" onclick="copyTxt('tx',this)">복사</button><button class="btn" onclick="closeM()">닫기</button></div>`)}
 
@@ -627,7 +772,7 @@ function methodsView(){
  if(editing)return methodForm();
  const all=methods(),L=mflt==='전체'?all:all.filter(m=>m.tech===mflt);
  const cnt=t=>t==='전체'?all.length:all.filter(m=>m.tech===t).length;
- return `${seg2('m')}<div class="row" style="justify-content:space-between;align-items:center"><h1>내 메소드</h1><button class="btn p s" onclick="editing={id:null,pick:true};route()">+ 새 메소드</button></div>
+ return `${eduB}<div class="row" style="justify-content:space-between;align-items:center"><h1>내 메소드</h1><button class="btn p s" onclick="editing={id:null,pick:true};route()">+ 새 메소드</button></div>
  <p class="sub">장비(기법)별로 항목이 달라요. 이 기기(브라우저)에만 저장되고, 회사 자료·미공개 정보는 입력하지 마세요.</p>
  <div class="chips">${['전체'].concat(TECH).map(t=>`<span class="chip ${mflt===t?'on':''}" onclick="mflt='${t}';route()">${t} ${cnt(t)}</span>`).join('')}</div>
  <div class="ok" style="background:var(--goldT);border-color:var(--gold);color:#5A4400">백업이 없으면 기기를 바꿀 때 사라져요 · <b style="cursor:pointer;color:var(--navy)" onclick="exportM()">내보내기</b></div>
@@ -663,7 +808,7 @@ function exportM(){textModal('내 메소드 내보내기',JSON.stringify(methods
 
 /* ---------- 계산기 ---------- */
 function toCalc(id){id=nid(id);calcTab='std';STDQ=IDX[id].ko;if(location.hash==='#calc')route();else location.hash='calc';setTimeout(()=>{const e=document.getElementById('c_sub');if(e){e.innerHTML=stdOpts();e.value=id;if(e.value===id)stdPick()}},0)}
-const seg2=a=>`<div class="seg"><a href="#calc" class="${a==='c'?'on':''}">계산기</a><a href="#assay" class="${a==='a'?'on':''}">정량</a><a href="#methods" class="${a==='m'?'on':''}">내 메소드</a><a href="#trouble" class="${a==='t'?'on':''}">트러블슈팅</a></div>`;
+
 
 const TS=[
 {cat:'압력 이상',c:'#C24A35',items:[
@@ -695,7 +840,7 @@ function troubleView(){
  let n=0;
  const body=TS.map(c=>{const L=c.items.filter(it=>hit(it,c.cat));n+=L.length;if(!L.length)return '';
   return `<h2 style="margin:16px 0 8px;display:flex;align-items:center;gap:8px"><span style="width:10px;height:20px;border-radius:5px;background:${c.c}"></span>${c.cat}</h2>`+L.map(it=>`<details class="tsd" ${k?'open':''}><summary>${it.sym}</summary><div class="tip">확인 팁 · ${it.tip}</div>${it.cs.map(([a,b])=>`<div class="cause"><div class="ca">원인 · ${a}</div><div class="cb">조치 · ${b}</div></div>`).join('')}</details>`).join('')}).join('');
- return `${seg2('t')}<h1>HPLC 트러블슈팅</h1><p class="sub">증상을 누르면 원인과 조치가 나와요.</p>
+ return `${eduB}<h1>문제 해결</h1><p class="sub">HPLC 증상을 누르면 원인과 조치가 나와요.</p>
  <div class="search" style="margin-bottom:6px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B6385" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="tq" type="text" value="${esc(trQ)}" placeholder="증상 검색 (예: 테일링, 압력, 드리프트)" oninput="trQ=this.value;trRender()" autocomplete="off"></div>
  <div id="trb">${body||'<div class="card note">일치하는 증상이 없어요.</div>'}</div>
  <p class="note" style="margin-top:14px">일반적인 HPLC 실무 참고 내용이에요. 약전 원문이 아니며, 장비·칼럼·시험법에 따라 다를 수 있어요. 제조사 매뉴얼과 각자의 SOP가 우선이에요. 한 번에 한 가지만 바꾸고, 바꿀 때마다 표준액으로 확인하세요.</p>`
@@ -733,7 +878,7 @@ function assayView(){
  ${sideBox('ss','표준액','표준품 칭량','ws','ps')}${sideBox('ts','검액','검체 칭량','wt',null)}
  <div class="card"><h2>측정값</h2><div class="g2"><div><label>검액 AT (${AS.un})</label><input type="number" step="any" value="${AS.at}" oninput="sset('at',this.value)"></div><div><label>표준액 AS (${AS.un})</label><input type="number" step="any" value="${AS.as}" oninput="sset('as',this.value)"></div></div></div>`;
  else body=`<div class="card"><h2>적정</h2><div class="g2"><div><label>검체 칭량 (mg)</label><input type="number" step="any" value="${AS.wt}" oninput="sset('wt',this.value)"></div><div><label>건조감량·수분 (%)</label><input type="number" step="any" value="${AS.loss}" oninput="sset('loss',this.value)"></div><div><label>적정액 소비량 (mL)</label><input type="number" step="any" value="${AS.v}" oninput="sset('v',this.value)"></div><div><label>공시험 (mL)</label><input type="number" step="any" value="${AS.vb}" oninput="sset('vb',this.value)"></div><div><label>적정액 factor (f)</label><input type="number" step="any" value="${AS.f}" oninput="sset('f',this.value)"></div><div><label>1 mL = (mg)</label><input type="number" step="any" value="${AS.e}" oninput="sset('e',this.value)"></div></div></div>`;
- return `${seg2('a')}<h1>정량 계산</h1><p class="sub">희석 단계를 추가·삭제하며 함량을 계산해요.</p>
+ return `${eduB}<h1>정량 계산</h1><p class="sub">희석 단계를 추가·삭제하며 함량을 계산해요.</p>
  <div class="chips">${P}</div>
  <div class="seg" style="margin-top:4px"><a href="javascript:void(0)" class="${AS.mode==='cmp'?'on':''}" onclick="asyMode('cmp')">비교법 (AT/AS)</a><a href="javascript:void(0)" class="${AS.mode==='tit'?'on':''}" onclick="asyMode('tit')">적정법</a></div>
  ${body}<div class="out" id="asyout"></div>
@@ -774,7 +919,7 @@ function calcView(){
  if(calcTab==='conv')b=`<div class="g2">${n('u_v','값',1,'')}<div><label>단위</label><select id="u_u" onchange="calcRun()"><option value="1">mg/mL</option><option value="0.001">μg/mL</option><option value="0.001">ppm (희석 수용액, μg/mL로 가정)</option><option value="10">% (w/v)</option><option value="mM">mM</option><option value="uM">μM</option></select></div></div>${n('u_mw','분자량 (mM·μM 변환용)',323.41,'g/mol')}<div class="out" id="out"></div>`;
  if(calcTab==='cal')b=`<label>농도, 면적 (한 줄에 하나 · 예시 값)</label><textarea id="k_d" rows="6" oninput="calcRun()">0.5,12034\n1.0,24410\n2.0,48790\n4.0,97620\n8.0,195100</textarea>${n('k_a','시료 면적',60000,'')}<div class="out" id="out"></div>`;
  if(calcTab==='sst')b=`<div class="g2">${n('t_r','유지시간 tR',6.2,'분')}${n('t_w','반치폭 W½',0.15,'분')}</div><div class="g2">${n('r_t1','t1',5.1,'분')}${n('r_t2','t2',6.2,'분')}${n('r_w1','w1 (기저선 폭)',0.30,'분')}${n('r_w2','w2 (기저선 폭)',0.34,'분')}</div><div class="g2">${n('f_w','W0.05',0.21,'분')}${n('f_f','f',0.10,'분')}</div><label>반복 주입 면적 (한 줄에 하나 · 예시 값)</label><textarea id="x_a" rows="4" oninput="calcRun()">100210\n100540\n99870\n100120\n100390\n99950</textarea><div class="out" id="out"></div>`;
- return `${seg2('c')}<h1>계산기</h1><p class="sub">입력하면 바로 계산돼요. 식을 함께 보여줘서 학습에도 써요.</p><div class="tabs">${T.map(([k,t])=>`<span class="tab ${calcTab===k?'on':''}" onclick="calcTab='${k}';route()">${t}</span>`).join('')}</div><div class="card">${b}</div><p class="note">계산 예시 값은 임의의 숫자예요. 실제 시험에는 쓰지 마세요.</p>`
+ return `${eduB}<h1>계산기</h1><p class="sub">입력하면 바로 계산돼요. 식을 함께 보여줘서 학습에도 써요.</p><div class="tabs">${T.map(([k,t])=>`<span class="tab ${calcTab===k?'on':''}" onclick="calcTab='${k}';route()">${t}</span>`).join('')}</div><div class="card">${b}</div><p class="note">계산 예시 값은 임의의 숫자예요. 실제 시험에는 쓰지 마세요.</p>`
 }
 let STDQ='';
 const stdOpts=()=>{const k=STDQ.trim().toLowerCase();const L=ITEMS.filter(i=>i.m!=null&&(!k||i._s.includes(k))).slice(0,40);return '<option value="">직접 입력</option>'+L.map(i=>`<option value="${i.id}">${esc(i.ko)} (${i.m})</option>`).join('')};
@@ -800,23 +945,23 @@ function calcRun(){const o=document.getElementById('out');if(!o)return;let h='';
 
 /* ---------- 교육 신청 ---------- */
 function pickCourse(id){applyC=id;selSess=null;selAdd=[];route();window.scrollTo(0,0)}
-function courseList(vis,seg){return `<h1>교육 신청</h1><p class="sub">신청할 교육을 선택해 주세요</p>${seg}`+vis.map(c=>{const ns=nextSessOf(c),ml=c.mode==='info'?'안내만':c.mode==='approve'?'승인 후 확정':'바로 확정';return `<div class="card"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap"><b style="font-size:17px">${esc(c.name)}</b><span class="tag">${ml}</span></div><div class="note" style="margin-top:4px">${c.mode==='info'?'앱에서는 신청을 받지 않아요':ns?'다음 차수 '+esc(ns.s.label)+' · '+esc(shortD(ns.s.date))+' · 잔여 '+(ns.s.cap-cnt(ns.s.id))+' / '+ns.s.cap+'명':'지금 열려 있는 차수가 없어요'}</div><button class="btn p s" style="margin-top:8px" onclick="pickCourse('${c.id}')">${c.mode==='info'?'안내 보기':'신청하기'}</button></div>`}).join('')}
-function sessOpts(){return CC().sessions.map(s=>{const left=Math.max(s.cap-cnt(s.id),0),off=offS(s);return `<option value="${s.id}" ${off?'disabled':''} ${selSess===s.id?'selected':''}>${esc(s.label)} · ${shortD(s.date)}${off?' · 마감':' · 잔여 '+left}</option>`}).join('')}
+function courseList(vis,seg){return `<h1>교육신청</h1><p class="sub">신청할 교육을 선택해 주세요</p>${seg}`+vis.map(c=>{const ns=nextSessOf(c),ml=c.mode==='info'?'안내만':c.mode==='approve'?'승인 후 확정':'바로 확정';return `<div class="card cs">${icB('apply')}<div><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap"><b style="font-size:17px">${esc(c.name)}</b><span class="tag n">${ml}</span></div><div class="note" style="margin-top:4px">${c.mode==='info'?'앱에서는 신청을 받지 않아요':ns?'다음 차수 '+esc(ns.s.label)+' · '+esc(shortD(ns.s.date))+(perS(ns.s)?'<br>'+perS(ns.s)+' · ':'<br>')+'잔여 '+(ns.s.cap-cnt(ns.s.id))+' / '+ns.s.cap+'명':'지금 열려 있는 차수가 없어요'}</div><button class="btn ${ns&&!ns.up?'p ':''}s" style="margin-top:8px" onclick="pickCourse('${c.id}')">${c.mode==='info'?'안내 보기':ns&&!ns.up?'신청하기':'일정 보기'}</button></div></div>`}).join('')}
+function sessOpts(){return CC().sessions.map(s=>{const off=offS(s);return `<option value="${s.id}" ${off?'disabled':''} ${selSess===s.id?'selected':''}>${esc(s.label)} · ${shortD(s.date)}${optS(s)}</option>`}).join('')}
 function applyView(){
  const seg=`<div class="tabs"><span class="tab ${applyTab==='form'?'on':''}" onclick="applyTab='form';route()">신청하기</span><span class="tab ${applyTab==='mine'?'on':''}" onclick="applyTab='mine';route()">내 신청</span></div>`;
- const hd=t=>`<h1>교육 신청</h1>${t}`;
+ const hd=t=>`<h1>교육신청</h1>${t}`;
  if(!SERVER)return hd(`<div class="card" style="text-align:center"><b>교육 신청을 준비하고 있어요</b><div class="note" style="margin-top:4px">곧 이 화면에서 신청을 받을 예정이에요.</div></div>`);
  if(PUB.ok&&Date.now()-PUB.t>120000&&!selSess&&!ADM)PUB.ok=false;
  if(!PUB.ok){if(PUB.err){const m=PUB.err;PUB.err='';return hd(`<div class="card"><b>신청 정보를 불러오지 못했어요</b><div class="note" style="margin:4px 0 8px">${esc(m)}</div><button class="btn p s" onclick="route()">다시 불러오기</button></div>`)}loadPub(()=>{if(onPage('apply'))route()});return hd('<div class="card note" style="text-align:center">신청 정보를 불러오고 있어요…</div>')}
  const vis=COURSES.filter(c=>c.on!==false);
- if(applyTab==='mine')return `<h1>교육 신청</h1><p class="sub">내 신청 확인</p>${seg}${mineView()}`;
- if(!vis.length)return `<h1>교육 신청</h1>${seg}<div class="card" style="text-align:center"><b>지금 신청 가능한 교육이 없어요</b></div>`;
+ if(applyTab==='mine')return `<h1>교육신청</h1><p class="sub">내 신청 확인</p>${seg}${mineView()}`;
+ if(!vis.length)return `<h1>교육신청</h1>${seg}<div class="card" style="text-align:center"><b>지금 신청 가능한 교육이 없어요</b></div>`;
  if(!applyC||!vis.some(c=>c.id===applyC)){if(vis.length===1)applyC=vis[0].id;else{applyC=null;return courseList(vis,seg)}}
  curC=applyC;
  const backL=vis.length>1?`<span class="back" style="cursor:pointer" onclick="applyC=null;selSess=null;selAdd=[];route()">‹ 교육 목록</span>`:'';
  if(CC().mode==='info')return `${backL}<h1>교육 안내</h1><p class="sub">${esc(CC().name)}</p>${seg}${noticeHtml()}<div class="card"><b>신청 안내</b><div class="note" style="font-size:14px;margin-top:4px">${esc(CC().info||'이 교육은 앱에서 신청을 받지 않아요. 운영자에게 문의해 주세요.')}</div></div>`;
  selAdd=selAdd.filter(id=>addActive().some(x=>x.id===id));
- return `${backL}<h1>교육 신청</h1><p class="sub">${esc(CC().name)}</p>${seg}
+ return `${backL}<h1>교육신청</h1><p class="sub">${esc(CC().name)}</p>${seg}
  <div id="msg"></div>
  ${noticeHtml()}
  <h2>1. 희망 차수</h2>
@@ -870,7 +1015,7 @@ function mineView(){
 function goneCard(a){const f=a.refund,rows=[['취소 일시',a.cat+' ('+a.by+')'],['취소 사유',a.why],['추가 교육',a.addn],f?['신청 금액',won(a.sum)]:null,f?['취소 전 입금',a.pay==='입금확인'?'입금확인':'입금완료 누름 (확인 전)']:null,['환불 계좌',a.acct],f==='환불완료'?['환불 완료',a.rat]:null,f&&a.ramt!==''?['환불 금액',won(a.ramt)]:null].filter(x=>x&&x[1]);
   return `<div class="card" style="background:#FAFAFC"><div class="note" style="font-weight:700">${esc(a.cname)}</div><b style="color:var(--mute)">${esc(a.label)}</b><div class="note">접수번호 ${esc(a.id)} · ${esc(a.at)} 신청</div>${f?steps(['취소','환불대기','환불완료'],f==='환불완료'?2:1,f==='환불완료'?'':'w'):steps(['신청','취소완료'],1)}<table class="kv" style="margin-top:6px">${rows.map(([k,v])=>`<tr><th>${k}</th><td>${esc(v)}</td></tr>`).join('')}</table>${f==='환불대기'?`<div class="note" style="margin-top:6px">운영자가 입금을 확인한 뒤 환불해요.${a.acct?'':' 환불 계좌를 운영자에게 알려 주세요.'}</div>`:''}</div>`}
 function mineCard(a){return `<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="note" style="font-weight:700;color:var(--navy)">${esc(cById(a.course).name)}</div><b>${esc(a.label)}</b></div><span class="tag">${a.st==='승인 대기'?'승인 대기':'접수 완료'}</span></div><div class="note">접수번호 ${a.id} · ${a.at}</div><table class="kv" style="margin-top:6px"><tr><th>이름</th><td>${esc(a.name)}</td></tr>${[['이메일',a.email],['본인 학교',a.school],['선발 학교',a.sel],['비고',a.memo]].filter(x=>x[1]).map(([k,v])=>`<tr><th>${k}</th><td>${esc(v)}</td></tr>`).join('')}${a.addn?`<tr><th>추가 교육</th><td>${esc(a.addn)} · ${won(a.amt||0)}</td></tr>`:''}${a.hist&&a.hist.length?`<tr><th>변경 이력</th><td>${a.hist.map(h=>esc(h.at)+' '+esc(h.from)+' → '+esc(h.to)).join('<br>')}</td></tr>`:''}</table>
-  ${begun(a)?`<div class="note" style="margin-top:8px">교육이 시작된 뒤에는 직접 바꾸거나 취소할 수 없어요. 운영자에게 문의해 주세요.</div>`:`<label>차수 변경</label><select id="chg_${a.id}"><option value="">변경할 차수를 선택하세요</option>${sessOf(a.course).map(x=>{const left=x.cap-cnt(x.id),cur=x.id===a.sess,off=!cur&&offS(x);return `<option value="${x.id}" ${cur||off?'disabled':''}>${esc(x.label)} · ${shortD(x.date)}${cur?' · 현재':off?' · 마감':' · 잔여 '+left}</option>`}).join('')}</select>
+  ${begun(a)?`<div class="note" style="margin-top:8px">교육이 시작된 뒤에는 직접 바꾸거나 취소할 수 없어요. 운영자에게 문의해 주세요.</div>`:`<label>차수 변경</label><select id="chg_${a.id}"><option value="">변경할 차수를 선택하세요</option>${sessOf(a.course).map(x=>{const cur=x.id===a.sess,off=!cur&&offS(x);return `<option value="${x.id}" ${cur||off?'disabled':''}>${esc(x.label)} · ${shortD(x.date)}${cur?' · 현재':optS(x)}</option>`}).join('')}</select>
   <div class="row" style="margin-top:8px"><button class="btn p s" onclick="askChange('${a.id}')">차수 변경</button><button class="btn s" style="color:var(--coral);border-color:var(--coral)" onclick="askCancel('${a.id}')">신청 취소</button></div>`}<div id="cfm_${a.id}"></div>${cById(a.course).payOn===false?'':payBox({course:a.course||'gtc',fee:a.fee||0,amt:a.amt||0,name:a.name+tdig(a.tel).slice(-4),paid:!!a.paid,said:!!a.said,id:a.id})}</div>`}
 function askChange(id){const a=MINE.find(x=>x.id===id),v=+document.getElementById('chg_'+id).value,m=document.getElementById('msg2');
  if(!a||!v){m.innerHTML='<div class="err">변경할 차수를 선택해 주세요.</div>';return}
@@ -924,7 +1069,7 @@ function xlsx(name,head,rows){const X=v=>String(v).replace(/[\u0000-\u0008\u000b
 function xlsApps(){const A=appsSel();if(!A.length)return;const b=xlsx('접수 목록',APPH,A.map(appRow)),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='PNBPLUS_접수목록_'+(aC==='all'?'':(cById(aC).name+(aS==='all'?'':'_'+(sessOf(aC).find(x=>x.id===+aS)||{label:''}).label)).replace(/[\\/:*?"<>|\s]/g,'')+'_')+now().slice(0,16).replace(/[-:]/g,'').replace(' ','_')+'.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);svMsg('엑셀 파일을 내려받았어요. 이름·연락처가 들어 있으니 필요한 사람에게만 보내 주세요. <button class="btn s" onclick="svMsg(\'\')">확인</button>')}
 function adminView(){
  const A=apps(),cl=closed();
- const t1=`<p class="note" style="margin:0 0 8px">바꾸면 신청 화면에 바로 반영돼요. 이미 접수된 건의 차수 표기도 같이 바뀌어요.</p>${CC().sessions.map(x=>{const p=sessParse(x);return `<div class="card"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap"><b>${esc(x.label)} · 접수 ${cnt(x.id)} / ${x.cap}</b><button class="btn s" style="height:32px;font-size:13px" onclick="toggleClose(${x.id})">${cl[x.id]?'마감됨 (열기)':'열림 (마감하기)'}</button></div><div class="g2"><div><label>차수명</label><input type="text" value="${esc(x.label)}" onchange="sessSet(${x.id},'label',this.value)"></div><div><label>정원</label><input type="number" min="1" value="${x.cap}" onchange="sessSet(${x.id},'cap',this.value)"></div></div><div class="g2"><div><label>시작일</label><input type="date" value="${p.st}" onchange="sessSet(${x.id},'start',this.value)"></div><div><label>종료일</label><input type="date" value="${p.en}" onchange="sessSet(${x.id},'end',this.value)"></div></div><label>시간·비고</label><input type="text" value="${esc(x.time)}" onchange="sessSet(${x.id},'time',this.value)"><div class="row" style="margin-top:8px"><button class="btn s" style="color:var(--coral);border-color:var(--coral)" onclick="sessDel(${x.id})">이 차수 삭제</button></div></div>`}).join('')}<div class="row"><button class="btn p s" onclick="sessAdd()">+ 차수 추가</button></div><div id="sessmsg"></div>`;
+ const t1=`<p class="note" style="margin:0 0 8px">바꾸면 신청 화면에 바로 반영돼요. 이미 접수된 건의 차수 표기도 같이 바뀌어요.${SVER>='1.4.0'?' 접수시작일을 비워 두면 바로 신청을 받아요.':''}</p>${CC().sessions.map(x=>{const p=sessParse(x);return `<div class="card"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap"><b>${esc(x.label)} · 접수 ${cnt(x.id)} / ${x.cap}</b><button class="btn s" style="height:32px;font-size:13px" onclick="toggleClose(${x.id})">${cl[x.id]?'마감됨 (열기)':'열림 (마감하기)'}</button></div><div class="g2"><div><label>차수명</label><input type="text" value="${esc(x.label)}" onchange="sessSet(${x.id},'label',this.value)"></div><div><label>정원</label><input type="number" min="1" value="${x.cap}" onchange="sessSet(${x.id},'cap',this.value)"></div></div><div class="g2"><div><label>교육 시작일</label><input type="date" value="${p.st}" onchange="sessSet(${x.id},'start',this.value)"></div><div><label>교육 종료일</label><input type="date" value="${p.en}" onchange="sessSet(${x.id},'end',this.value)"></div></div>${SVER>='1.4.0'?`<div class="g2"><div><label>접수시작일</label><input type="date" class="dopen" value="${x.open||''}" onchange="sessSet(${x.id},'open',this.value)"></div><div><label>접수마감일</label><input type="date" class="ddue" value="${x.due||''}" onchange="sessSet(${x.id},'due',this.value)"></div></div><div class="note sst" style="margin-top:6px">${({shut:'지금 마감 상태예요.',need:'<b style="color:#A53A28">접수마감일을 넣어야 신청이 열려요.</b>',wait:'접수 예정이에요. 접수시작일이 되면 저절로 열려요.'})[stS(x)]||(x.due?'접수 중이에요. 접수마감일까지 신청을 받아요.':'접수 중이에요. 접수마감일이 없어서 교육 시작일까지 신청을 받아요.')}</div>`:''}<label>시간·비고</label><input type="text" value="${esc(x.time)}" onchange="sessSet(${x.id},'time',this.value)"><div class="row" style="margin-top:8px"><button class="btn s" style="color:var(--coral);border-color:var(--coral)" onclick="sessDel(${x.id})">이 차수 삭제</button></div></div>`}).join('')}<div class="row"><button class="btn p s" onclick="sessAdd()">+ 차수 추가</button></div><div id="sessmsg"></div>`;
  const AC=addCfg(),sw=(on,fn)=>`<button class="sw ${on?'on':''}" onclick="${fn}" aria-label="${on?'켜짐':'꺼짐'}"><i></i></button>`;
  const t3=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap"><div><b>할인혜택 사용</b><div class="note">끄면 신청 화면의 추가 교육칸과 공지의 "혜택" 줄이 함께 사라져요. 이미 신청한 학생의 금액은 그대로예요.</div></div>${sw(AC.on,'toggleAddMaster()')}</div></div>
  ${addAll().map(x=>`<div class="card" style="${AC.on?'':'opacity:.5'}"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap"><input type="text" value="${esc(x.name)}" style="flex:1;margin-right:8px" onchange="setAddName('${x.id}',this.value)">${sw(x.on!==false,`toggleAddItem('${x.id}')`)}</div><div class="g2"><div><label>정가 (원)</label><input type="number" value="${x.list}" onchange="setAddPrice('${x.id}','list',this.value)"></div><div><label>할인가 (원)</label><input type="number" value="${x.price}" onchange="setAddPrice('${x.id}','price',this.value)"></div></div><div class="row" style="margin-top:6px"><button class="btn s" style="color:var(--coral);border-color:var(--coral)" onclick="delAddon('${x.id}')">삭제</button></div></div>`).join('')}
@@ -937,12 +1082,12 @@ function adminView(){
  <div class="row" style="margin-top:8px"><button class="btn p" onclick="ntSave()">저장</button><button class="btn" onclick="ntReset()">되돌리기</button></div><div id="ntmsg"></div></div>
  <h2>미리보기</h2>${noticeHtml()}`;
  if(!payEdit){payEdit=payCfg();payBase=payCfg()}const PE=payEdit;
- const t5=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap;margin-bottom:6px"><div><b>입금 안내 사용</b><div class="note">끄면 신청 화면, 접수 완료, 내 신청에서 입금 안내가 사라져요. (무료 교육이나 별도 정산용)</div></div>${sw(CC().payOn!==false,'togglePayOn()')}</div><label>은행</label><input type="text" value="${esc(PE.bank)}" oninput="payEdit.bank=this.value"><label>계좌번호</label><input type="text" value="${esc(PE.acct)}" oninput="payEdit.acct=this.value"><label>예금주</label><input type="text" value="${esc(PE.holder)}" oninput="payEdit.holder=this.value"><label>메인 교육비 (원 · 0이면 "별도 안내"로 표시)</label><input type="number" value="${PE.fee}" oninput="payEdit.fee=Math.max(0,+this.value||0)"><label>안내 문구</label><input type="text" value="${esc(PE.note)}" oninput="payEdit.note=this.value"><div class="row" style="margin-top:10px"><button class="btn p" onclick="paySave()">저장</button><button class="btn" onclick="payReset()">되돌리기</button></div><div id="paymsg"></div></div><h2>미리보기 (저장된 값)</h2>${payBox({amt:0})}`;
+ const t5=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap;margin-bottom:6px"><div><b>입금 안내 사용</b><div class="note">끄면 신청 화면, 접수 완료, 내 신청에서 입금 안내가 사라져요. (무료 교육이나 별도 정산용)</div></div>${sw(CC().payOn!==false,'togglePayOn()')}</div><label>은행</label><input type="text" value="${esc(PE.bank)}" oninput="payEdit.bank=this.value"><label>계좌번호</label><input type="text" value="${esc(PE.acct)}" oninput="payEdit.acct=this.value"><label>예금주</label><input type="text" value="${esc(PE.holder)}" oninput="payEdit.holder=this.value">${SVER>='1.4.0'?`<label>금액 이름</label><select onchange="payEdit.label=this.value;route()">${['교육비','보험료'].map(x=>`<option ${PE.label===x?'selected':''}>${x}</option>`).join('')}</select>`:''}<label>메인 ${esc(PE.label)} (원 · 0이면 "별도 안내"로 표시)</label><input type="number" value="${PE.fee}" oninput="payEdit.fee=Math.max(0,+this.value||0)"><label>안내 문구</label><input type="text" value="${esc(PE.note)}" oninput="payEdit.note=this.value"><div class="row" style="margin-top:10px"><button class="btn p" onclick="paySave()">저장</button><button class="btn" onclick="payReset()">되돌리기</button></div><div id="paymsg"></div></div><h2>미리보기 (저장된 값)</h2>${payBox({amt:0})}`;
  const C6=cById(admC),FL6=[['school','본인 소속 학교'],['email','이메일'],['sel','교육 선발 학교'],['memo','비고']];
  const t6=`<div class="card"><label>교육 이름</label><input type="text" value="${esc(C6.name)}" onchange="courseSet('name',this.value)"><label>운영 주체 (개인정보 동의 칸에 표시)</label><input type="text" value="${esc(C6.org||'')}" placeholder="예: PNB PLUS" onchange="courseSet('org',this.value)"><label>개인정보 보관 기간 (동의 칸에 표시)</label><input type="text" value="${esc(C6.keep||'')}" placeholder="예: 교육 종료 후 3개월" onchange="courseSet('keep',this.value)"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap;margin-top:12px"><div><b>학생에게 보이기</b><div class="note">끄면 신청 화면 교육 목록에서 숨겨져요. 이미 접수된 내용은 그대로예요.</div></div>${sw(C6.on!==false,"courseSet('on')")}</div><div id="onmsg">${C6.org&&C6.keep?'':'<div class="note" style="color:var(--coral);font-weight:700">위 두 칸(운영 주체, 보관 기간)을 적어야 켤 수 있어요.</div>'}</div><label>신청 방식</label><select onchange="courseSet('mode',this.value)"><option value="apply" ${C6.mode==='apply'?'selected':''}>앱에서 신청 → 바로 확정</option><option value="approve" ${C6.mode==='approve'?'selected':''}>앱에서 신청 → 운영자 승인 후 확정</option><option value="info" ${C6.mode==='info'?'selected':''}>앱에서는 신청 안 받음 (안내만)</option></select><label>신청 대상 제한</label><select onchange="courseSet('req',this.value)"><option value="">제한 없음 (누구나)</option>${COURSES.filter(c=>c.id!==C6.id).map(c=>`<option value="${c.id}" ${C6.req===c.id?'selected':''}>${esc(c.name)} 신청자만</option>`).join('')}</select><div class="note">선택한 교육에 신청한 연락처만 이 교육을 신청할 수 있어요. 그 교육을 취소하면 이 교육도 함께 취소돼요.</div><label>안내 문구 (신청을 안 받을 때 보여줘요)</label><input type="text" value="${esc(C6.info||'')}" placeholder="예: 신청은 전화로 문의해 주세요" onchange="courseSet('info',this.value)"><label>신청서 입력 항목</label>${FL6.map(([k,t])=>`<div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap;margin:4px 0"><span>${t}</span>${sw(C6.fields[k]!==false,`courseSet('f_${k}')`)}</div>`).join('')}<div class="note">이름·연락처·비밀번호·개인정보 동의는 항상 받아요.</div><div class="row" style="margin-top:12px"><button class="btn s" style="color:var(--coral);border-color:var(--coral)" onclick="courseDel()">이 교육 삭제</button></div><div id="csmsg"></div></div>`;
  const S2=aC==='all'?[]:sessOf(aC);if(!S2.some(x=>x.id===+aS))aS='all';
  const t2=`<div id="saidbox">${saidBox()}</div><select onchange="aC=this.value;aS='all';route()" style="margin-bottom:8px"><option value="all">전체 교육</option>${COURSES.map(c=>`<option value="${c.id}" ${aC===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select><div class="g2" style="margin-bottom:8px"><select id="f_s" aria-label="차수" onchange="aS=this.value;document.getElementById('apptbl').innerHTML=appsTbl()" ${S2.length?'':'disabled'}><option value="all">${S2.length?'전체 차수':'교육을 고르면 차수 선택'}</option>${S2.map(x=>`<option value="${x.id}" ${x.id===+aS?'selected':''}>${esc(x.label)} (${cnt(x.id)}명)</option>`).join('')}</select><select id="f_p" aria-label="입금 상태" onchange="aP=this.value;document.getElementById('apptbl').innerHTML=appsTbl()">${[['all','전체 입금 상태'],['입금대기','입금대기'],['확인중','확인중'],['입금확인','입금확인'],['warn','확인 필요']].map(([k,t])=>`<option value="${k}" ${aP===k?'selected':''}>${t}</option>`).join('')}</select></div><input type="text" placeholder="이름·연락처·접수번호로 찾기" value="${esc(aq)}" oninput="aq=this.value;document.getElementById('apptbl').innerHTML=appsTbl()" style="margin-bottom:8px"><div id="apptbl">${appsTbl()}</div><div id="canctbl">${cancTbl()}</div>`;
- return `<details class="card" style="background:var(--tealT);border-color:var(--teal)"><summary><b style="color:#1F5F54">관리자 화면 쓰는 법 ▾</b></summary><ol style="margin:6px 0 0;padding-left:20px;font-size:14px"><li>차수·공지·할인·입금은 여기서 고치면 바로 저장돼서 신청 화면에 반영돼요. 화면 아래 "저장했어요"가 뜨는지 확인해 주세요.</li><li>신청을 멈추려면 ① 차수에서 "마감하기"를 누르면 돼요. 정원이 차거나 시작일이 지나면 자동으로 마감돼요.</li><li>학생이 비밀번호를 잊어 문의하면 ② 접수의 비밀번호 칸을 보고 알려주세요.</li><li>입금은 통장에서 확인한 뒤 바꿔 주세요. 한두 명은 ② 접수의 체크칸에서, 여러 명은 구글 시트의 "입금내역" 탭이나 교육 탭 체크칸이 편해요. 통장 금액이 다르면 빨강 "확인 필요"로 떠요. 입금한 학생이 취소하면 아래 "취소 · 환불"에 "환불대기"로 떠요.</li><li>새 접수 알림은 아직 없어요. 하루 한 번 이 화면을 열어 확인해 주세요. 열어 두면 새 접수와 입금 체크가 10초쯤마다 저절로 바뀌어요.</li><li>"엑셀로 저장"을 누르면 지금 보이는 목록이 엑셀 파일로 내려받아져요.</li><li>구글 시트에서는 입금 체크와 입금내역 붙여넣기만 하고, 나머지는 이 화면에서 고쳐 주세요. 누가 무엇을 바꿨는지는 시트 "기록" 탭에 남아요.</li></ol></details>
+ return `<details class="card" style="background:var(--tealT);border-color:var(--teal)"><summary><b style="color:#1F5F54">관리자 화면 쓰는 법 ▾</b></summary><ol style="margin:6px 0 0;padding-left:20px;font-size:14px"><li>차수·공지·할인·입금은 여기서 고치면 바로 저장돼서 신청 화면에 반영돼요. 화면 아래 "저장했어요"가 뜨는지 확인해 주세요.</li><li>신청을 멈추려면 ① 차수에서 "마감하기"를 누르면 돼요. 정원이 차거나 접수마감일이 지나면 자동으로 마감돼요. (접수마감일이 없으면 교육 시작일까지 받아요)</li><li>학생이 비밀번호를 잊어 문의하면 ② 접수의 비밀번호 칸을 보고 알려주세요.</li><li>입금은 통장에서 확인한 뒤 바꿔 주세요. 한두 명은 ② 접수의 체크칸에서, 여러 명은 구글 시트의 "입금내역" 탭이나 교육 탭 체크칸이 편해요. 통장 금액이 다르면 빨강 "확인 필요"로 떠요. 입금한 학생이 취소하면 아래 "취소 · 환불"에 "환불대기"로 떠요.</li><li>새 접수 알림은 아직 없어요. 하루 한 번 이 화면을 열어 확인해 주세요. 열어 두면 새 접수와 입금 체크가 10초쯤마다 저절로 바뀌어요.</li><li>"엑셀로 저장"을 누르면 지금 보이는 목록이 엑셀 파일로 내려받아져요.</li><li>구글 시트에서는 입금 체크와 입금내역 붙여넣기만 하고, 나머지는 이 화면에서 고쳐 주세요. 누가 무엇을 바꿨는지는 시트 "기록" 탭에 남아요.</li></ol></details>
  <div class="card" style="padding:10px"><label style="margin:0 0 4px;font-weight:700;color:var(--navy)">교육 선택</label><div class="row" style="flex-wrap:nowrap;gap:8px"><select onchange="admPick(this.value)">${COURSES.map(c=>`<option value="${c.id}" ${c.id===admC?'selected':''}>${esc(c.name)}${c.on===false?' (비공개)':''}</option>`).join('')}</select><button class="btn p s" style="flex:0 0 auto" onclick="courseAdd()">+ 새 교육</button></div><div class="note" style="margin-top:6px">②접수 목록만 전체 교육이 같이 보이고, 나머지 탭은 선택한 교육 기준이에요.</div></div>
  <div class="tabs"><span class="tab ${sheetTab==='sessions'?'on':''}" onclick="sheetTab='sessions';route()">① 차수</span><span id="tabapps" class="tab ${sheetTab==='apps'?'on':''}" onclick="sheetTab='apps';route()">${tabApps()}</span><span class="tab ${sheetTab==='addons'?'on':''}" onclick="sheetTab='addons';route()">③ 할인</span><span class="tab ${sheetTab==='notice'?'on':''}" onclick="sheetTab='notice';route()">④ 공지</span><span class="tab ${sheetTab==='pay'?'on':''}" onclick="sheetTab='pay';route()">⑤ 입금</span><span class="tab ${sheetTab==='course'?'on':''}" onclick="sheetTab='course';route()">⑥ 교육 설정</span></div>
  ${sheetTab==='sessions'?t1:sheetTab==='addons'?t3:sheetTab==='notice'?t4:sheetTab==='pay'?t5:sheetTab==='course'?t6:t2}`
@@ -951,7 +1096,7 @@ function toggleClose(id){CLOSED=Object.assign({},CLOSED);if(CLOSED[id])delete CL
 /* ---------- 개정 이력 ---------- */
 const NOTICES=[['제2025-18호','2025.3.27'],['제2023-75호','2023.12.13'],['제2023-40호','2023.6.9'],['제2023-2호','2023.1.12'],['제2022-73호','2022.10.12'],['제2022-36호','2022.5.10'],['제2022-10호','2022.2.15'],['제2021-101호','2021.12.2'],['제2021-61호','2021.7.15'],['제2021-18호','2021.3.10'],['제2020-88호','2020.9.17']];
 function historyView(){
- return `<h1>개정 이력</h1><p class="sub">이 기기에 설치된 약전 DB 기준</p>
+ return `<a class="back" href="#search">‹ 약전</a><h1>개정 이력</h1><p class="sub">이 기기에 설치된 약전 DB 기준</p>
  <div class="card navy"><div class="bar"><i style="background:#C24A35"></i><i style="background:#E3BC4B"></i><i style="background:#2F7F70"></i></div>
  <div class="row" style="justify-content:space-between;margin-top:4px"><span class="l">내 기기 DB</span><span class="tag">최신 상태</span></div>
  <div style="font-size:20px;font-weight:700">현행 약전</div><div class="l">고시 제2026-44호 · 2026.6.29</div>
@@ -971,7 +1116,7 @@ function applyFs(){const v=document.getElementById('view');if(v)v.style.zoom=FS[
 function fsModal(){modal(`<h2>글자 크기</h2><p class="note">본문 화면의 글자와 간격이 함께 바뀌어요.</p>${FS.map(([n,z],i)=>`<div class="sess ${fsI===i?'on':''}" onclick="setFs(${i})"><div style="flex:1;font-size:${15*z}px"><b>${n}</b> · 가나다 ABC 123</div>${fsI===i?'<span class="tag n">선택됨</span>':''}</div>`).join('')}<button class="btn" style="width:100%" onclick="closeM()">닫기</button>`)}
 function setFs(i){fsI=i;store.set('pnb_fs',i);applyFs();fsModal()}
 function endSplash(){const e=document.getElementById('splash');if(e)e.classList.add('out');setTimeout(()=>{e&&e.remove()},700)}
-(function(){const first=!store.get('pnb_seen',false);if(first){document.getElementById('demo').classList.add('show');store.set('pnb_seen',true)}setTimeout(endSplash,2600)})();
+setTimeout(endSplash,2600);
 loadIdx().then(route,e=>{ITEMS=[];route();const v=document.getElementById('view');if(v)v.insertAdjacentHTML('afterbegin','<div class="card note" style="margin-bottom:10px">약전 목록을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.</div>')});
 </script>
 </body>
